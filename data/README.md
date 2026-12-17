@@ -2,6 +2,6 @@ The data are not part of this repository. `python get_data.py` downloads them fr
 them here:
 
 ```
-data/taiwan/data.csv
+data/taiwan_china/data.csv
 data/poland/1year.arff ... 5year.arff
 ```

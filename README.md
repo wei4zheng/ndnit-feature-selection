@@ -54,7 +54,8 @@ python get_data.py
 downloads the two public data sets from the UCI Machine Learning Repository and compares them with
 the files used in the paper:
 
-- Taiwanese Bankruptcy Prediction, <https://doi.org/10.24432/C5004D> (task T1)
+- *Taiwanese Bankruptcy Prediction* (companies in Taiwan, China), <https://doi.org/10.24432/C5004D>
+  (task T1)
 - Polish Companies Bankruptcy, <https://doi.org/10.24432/C5F600> (`1year.arff` is task P5, ...,
   `5year.arff` is task P1)
 

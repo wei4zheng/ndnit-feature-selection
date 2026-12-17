@@ -51,7 +51,7 @@ python get_data.py
 
 这条命令从 UCI 下载两套公开数据，并与论文所用的文件核对：
 
-- Taiwanese Bankruptcy Prediction，<https://doi.org/10.24432/C5004D>（任务 T1）
+- *Taiwanese Bankruptcy Prediction*（中国台湾企业），<https://doi.org/10.24432/C5004D>（任务 T1）
 - Polish Companies Bankruptcy，<https://doi.org/10.24432/C5F600>（`1year.arff` 对应任务 P5，依次类推，
   `5year.arff` 对应任务 P1）
 

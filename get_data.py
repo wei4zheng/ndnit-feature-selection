@@ -7,10 +7,10 @@ import zipfile
 from pathlib import Path
 
 UCI = 'https://archive.ics.uci.edu/static/public/'
-SETS = {'taiwan': UCI+'572/taiwanese+bankruptcy+prediction.zip',
+SETS = {'taiwan_china': UCI+'572/taiwanese+bankruptcy+prediction.zip',
         'poland': UCI+'365/polish+companies+bankruptcy+data.zip'}
 SHA256 = {       # files used in the paper
-    'taiwan/data.csv': '67bf2e7c75490f7ad3f76bbce57d49cdc25967cdab607527b94f944863fa14d8',
+    'taiwan_china/data.csv': '67bf2e7c75490f7ad3f76bbce57d49cdc25967cdab607527b94f944863fa14d8',
     'poland/1year.arff': '978ce71a4809e964dda43d46a368c27a1a36df1e0b6345f215473ec9c3b12add',
     'poland/2year.arff': 'ec67460055735857b84a73d961193e2b7313147c1b93d900f08400e4071bdb7c',
     'poland/3year.arff': '662617d2f90bfd17223595e50a0ac7007f9ee7915cfb519dee0422b31dd13ebc',
@@ -21,7 +21,8 @@ SHA256 = {       # files used in the paper
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--data', type=Path, default=Path(__file__).resolve().parent/'data')
-    p.add_argument('--taiwan', default=SETS['taiwan'], help='other address of the zip file')
+    p.add_argument('--taiwan_china', default=SETS['taiwan_china'],
+                   help='other address of the zip file')
     p.add_argument('--poland', default=SETS['poland'], help='other address of the zip file')
     args = p.parse_args()
     for name in SETS:

@@ -9,7 +9,7 @@ DATA = Path(__file__).resolve().parent.parent/'data'
 ATTR = [f'Attr{i}' for i in range(1, 65)]
 # raw records and bankruptcies in 1year.arff ... 5year.arff
 COUNTS = [(7027, 271), (10173, 400), (10503, 495), (9792, 515), (5910, 410)]
-TASKS = {'T1': dict(file='taiwan/data.csv', target='Bankrupt?', read={}, altman=[
+TASKS = {'T1': dict(file='taiwan_china/data.csv', target='Bankrupt?', read={}, altman=[
     'Working Capital to Total Assets', 'Retained Earnings to Total Assets',
     'ROA(C) before interest and depreciation before interest', 'Equity to Liability',
     'Total Asset Turnover'])}
