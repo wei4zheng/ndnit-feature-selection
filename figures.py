@@ -1,11 +1,12 @@
-"""Draw the data figures of the paper (Figures 6 and 8-12). Run summarize.py first.
+"""Draw the data figures of the paper (Figures 6, 8, 9 and 12-16). Run summarize.py first.
 
     python figures.py [--results paper_results] [--out figures]
 
-Figure 9 also needs the Polish files in data/ (see get_data.py); it is skipped without them.
+Figure 13 also needs the Polish files in data/ (see get_data.py); it is skipped without them.
 """
 import argparse
 import json
+import math
 from pathlib import Path
 import matplotlib
 matplotlib.use('Agg')
@@ -13,14 +14,15 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from matplotlib.colors import LinearSegmentedColormap
+from scipy.stats import t as student
 from ndnit.data import DATA, TASKS as FILES
 from ndnit.noninferiority import GRID
-from summarize import CLF, RANKINGS, ROOT, TASKS, TITLE, read
+from summarize import CLF, DEVELOPMENT, RANKINGS, ROOT, SIMULATED, TASKS, TITLE, read
 
 INK, GRAY, LIGHT, LINK, SHADE = '#191919', '#666666', '#e2e2e2', '#cfcfcf', '#fdede4'
-BLUE, ORANGE, GREEN = '#257de0', '#e86220', '#00967a'
+BLUE, ORANGE, GREEN, PURPLE = '#257de0', '#e86220', '#00967a', '#7a5bb5'
 DASH = dict(ls=(0, (6, 4)), lw=1.1)
-POLAND = TASKS[1:]
+POLAND = DEVELOPMENT[1:]
 NAMES = {
     'Attr2': 'Total liabilities / total assets', 'Attr3': 'Working capital / total assets',
     'Attr6': 'Retained earnings / total assets', 'Attr9': 'Sales / total assets',
@@ -76,14 +78,87 @@ def figure6(S, root):
     return fig
 
 
+def simulation(root):
+    return json.loads((root/'simulation.json').read_text(encoding='utf8'))
+
+
 def figure8(S, root):
+    """Passing a test at the margin by the correlation between folds, and the precision needed."""
+    def size(rho, c, j=10):
+        kappa = np.sqrt((1/j+rho/(1-rho))/(1/j+c))
+        return student.sf(student.ppf(.95, j-1)/kappa, j-1)
+    rho = np.linspace(0, .5, 200)
+    fig, (ax, bx) = plt.subplots(1, 2, figsize=(7.09, 2.6), layout='constrained')
+    grid(ax, 'y')
+    ax.axhline(.05, color=GRAY, ls=(0, (6, 4)), lw=1)
+    ax.plot([.2, .2], [0, size(.2, 0)], color=GRAY, ls=':', lw=1)
+    for rule, c, color, marker, name in (('proposed', .25, BLUE, 'o', 'Corrected, c = 1/4'),
+                                         ('uncorrected', 0, ORANGE, 's', 'Uncorrected, c = 0')):
+        ax.plot(rho, size(rho, c), color=color, lw=1.8, label=name)
+        points = [(v['correlation']['mean'], v['single'][rule]['20'])
+                  for v in simulation(root) if v['target'] == .02]
+        ax.scatter(*zip(*points), marker=marker, s=34, color=color, ec='white', lw=.8, zorder=4,
+                   label='Simulation, '+name.split(',')[0].lower())
+    ax.set(xlim=(0, .5), ylim=(0, .36), xlabel='Correlation between folds',
+           ylabel='Probability of passing at the margin')
+    ax.set_yticks([0, .05, .1, .2, .3], ['0', '5%', '10%', '20%', '30%'])
+    ax.legend(frameon=False, loc='upper left', fontsize=7.5)
+    ax.set_title('(a)', fontsize=8.5, loc='left', weight='bold')
+    grid(bx, 'y')
+    mean = np.linspace(-.02, .02, 100)
+    limit = (.02+mean)/(student.ppf(.95, 9)*math.sqrt(.35))
+    bx.fill_between(mean, 0, limit, color='#e7f0fc', lw=0)
+    bx.plot(mean, limit, color=BLUE, lw=1.8)
+    bx.scatter([0], [.0184], color=BLUE, s=34, ec='white', lw=.8, zorder=4)
+    bx.annotate('mean 0: accepted if s is below 0.0184', (0, .0184), (-.0185, .0295),
+                arrowprops=dict(arrowstyle='-', color=GRAY, lw=.8))
+    bx.text(.008, .0085, 'accepted', color=BLUE, ha='center')
+    bx.text(-.011, .0185, 'rejected', color=ORANGE, ha='center')
+    bx.set(xlim=(-.02, .02), ylim=(0, .04), xlabel='Mean difference in AUC over the folds',
+           ylabel='Standard deviation of the differences, s')
+    bx.set_xticks([-.02, -.01, 0, .01, .02], ['−0.02', '−0.01', '0', '0.01', '0.02'])
+    bx.set_title('(b)', fontsize=8.5, loc='left', weight='bold')
+    return fig
+
+
+def figure9(S, root):
+    """How often five rules keep 20 or fewer columns, by the true loss."""
+    style = dict(not_significant=('#8a8f98', 'v'), one_sd=(PURPLE, 'D'), highest=(GREEN, '^'),
+                 uncorrected=(ORANGE, 's'), proposed=(BLUE, 'o'))
+    data = simulation(root)
+    settings = list(dict.fromkeys((v['n'], v['share']) for v in data))
+    fig, axes = plt.subplots(1, len(settings), figsize=(7.09, 2.75), sharey=True,
+                             layout='constrained', squeeze=False)
+    for ax, (n, share) in zip(axes[0], settings):
+        rows = [v for v in data if (v['n'], v['share']) == (n, share) and v['target']]
+        grid(ax, 'y')
+        ax.axvspan(.02, .0415, color=SHADE, lw=0, zorder=0)
+        ax.axvline(.02, color=ORANGE, lw=.8)
+        ax.axhline(.05, color=GRAY, ls=(0, (6, 4)), lw=1)
+        for rule, (color, marker) in style.items():
+            ax.plot([v['target'] for v in rows], [v['rules'][rule]['shortened'] for v in rows],
+                    '-'+marker, color=color, lw=1.5, ms=5, mec='white', mew=.7,
+                    label=SIMULATED[rule])
+        ax.set_title(f'{n} firms, {share:.0%} bankrupt', fontsize=8, loc='left')
+        ax.set(xlim=(.0035, .0415), ylim=(-.02, 1.02))
+        ax.set_xticks([.01, .02, .03, .04], ['0.01', '0.02', '0.03', '0.04'])
+        ax.set_yticks([0, .05, .25, .5, .75, 1], ['0', '5%', '25%', '50%', '75%', '100%'])
+    axes[0][0].set_ylabel('Share of data sets with\n20 or fewer columns kept')
+    fig.supxlabel('True loss in AUC from keeping 20 of 60 columns', fontsize=8)
+    fig.legend(*axes[0][0].get_legend_handles_labels(), frameon=False, loc='outside upper center',
+               ncol=5, handletextpad=.3, columnspacing=1.1)
+    return fig
+
+
+def figure12(S, root):
     """Mean AUC of the original indicators, all columns and the kept columns."""
-    F, y = S['final'], np.arange(6)[::-1]
+    F, y = S['final'], np.arange(7)[::-1]
     series = [('All original indicators', 'original', 's', ORANGE, 0),
               ('All indicators and columns for missing values', 'all', 'D', GREEN, -.17),
               ('Columns kept by the proposed method', 'kept', 'o', BLUE, .17)]
-    fig, ax = plt.subplots(figsize=(7.09, 2.9), layout='constrained')
+    fig, ax = plt.subplots(figsize=(7.09, 3.2), layout='constrained')
     grid(ax, 'x')
+    ax.axhline(5.5, color='#b4bac4', lw=.8)
     for i, k in enumerate(TASKS):
         v = [F[k][key][0] for _, key, *_ in series]
         ax.plot([min(v), max(v)], [y[i]]*2, color=LINK, lw=1.2, zorder=1)
@@ -91,17 +166,18 @@ def figure8(S, root):
     for label, key, marker, color, shift in series:
         ax.scatter([F[k][key][0] for k in TASKS], y+shift, marker=marker, s=42, color=color,
                    ec='white', lw=.9, label=label, zorder=3)
-    ax.text(.9515, 5.62, 'Median kept', va='center', color=GRAY)
+    ax.text(.9515, 6.62, 'Median kept', va='center', color=GRAY)
     ax.set_yticks(y, [TITLE[k] for k in TASKS])
     ax.tick_params(axis='y', length=0, labelcolor=INK)
-    ax.set(xlim=(.805, .95), ylim=(-.5, 5.5),
+    left = min(F[k][key][0] for k in TASKS for _, key, *_ in series)-.012
+    ax.set(xlim=(min(.805, left), .95), ylim=(-.5, 6.5),
            xlabel='Mean AUC over four classifiers and 20 outer folds')
     fig.legend(*ax.get_legend_handles_labels(), frameon=False, loc='outside upper center', ncol=3,
                handletextpad=.3, columnspacing=1.2)
     return fig
 
 
-def figure9(S, root):
+def figure13(S, root):
     """Bankruptcy among firms with missing X27, and the gain from the columns for missing values."""
     share = []
     for k in POLAND:
@@ -148,28 +224,32 @@ def figure9(S, root):
     return fig
 
 
-def figure10(S, root):
+def figure14(S, root):
     """Difference from all columns when the same number is kept in every fold."""
     ks = sorted(GRID)
-    fig, axes = plt.subplots(2, 3, figsize=(7.09, 3.5), sharex=True, sharey=True,
+    fig, axes = plt.subplots(2, 4, figsize=(7.09, 3.4), sharex=True, sharey=True,
                              layout='constrained')
     axes[0, 0].set_ylim(-.43, .03)
-    for ax, k in zip(axes.ravel(), TASKS):
+    axes[1, 0].remove()
+    axes[0, 0].tick_params(labelbottom=True)
+    axes[1, 1].tick_params(labelleft=True)
+    for ax, k in zip([*axes[0], *axes[1, 1:]], TASKS):
         v = S['final'][k]
         grid(ax, 'y')
         ax.axhspan(-.43, -.02, color=SHADE, lw=0, zorder=0)
         ax.axhline(-.02, color=GRAY, **DASH)
         ax.plot([v['curve'][str(n)] for n in ks], '-o', color=BLUE, lw=1.6, ms=4.5, mec='white',
                 mew=.8)
-        ax.set_title(f"{TITLE[k]}, {v['in_use']:g} columns", fontsize=8, loc='left')
-        ax.set_xticks(range(len(ks)), ks, fontsize=7)
+        ax.set_title(TITLE[k], fontsize=8, loc='left')
+        ax.text(9, -.4, f"{v['in_use']:g} columns in use", ha='right', fontsize=7, color=GRAY)
+        ax.set_xticks(range(len(ks)), ks, fontsize=6.5)
     axes[0, 0].text(0, -.014, 'margin −0.02', fontsize=7, color=GRAY, va='bottom')
     fig.supxlabel('Number of ranked columns kept (the same number in every fold)', fontsize=8)
     fig.supylabel('Mean AUC minus AUC with all columns', fontsize=8)
     return fig
 
 
-def figure11(S, root):
+def figure15(S, root):
     """Lower bounds of nine rankings combined with the same test."""
     names = ('ND', 'FARNRS', 'CI', 'AUC1', 'LASSO', 'mRMR', 'JMI', 'CMIM', 'RF')
     y = np.arange(9)[::-1]
@@ -182,14 +262,17 @@ def figure11(S, root):
         ax.axvline(-.02, color=ORANGE, **DASH)
         ax.axvline(0, color='#b4bac4', lw=.9)
         for i, m in enumerate(names):
-            low = [S[v][k]['rankings'][m]['lower'] for k in TASKS if m in S[v][k]['rankings']]
-            if not low:
-                continue
-            ax.plot([min(low), max(low)], [y[i]]*2, color=LINK, lw=1.4, zorder=1)
-            ax.scatter(low[:1], y[i:i+1], marker='D', s=30, color=GREEN, ec='white', lw=.8,
-                       zorder=3, label='T1 (Taiwan, China)' if i == 0 and v == 'final' else None)
-            ax.scatter(low[1:], [y[i]]*(len(low)-1), s=34, color=BLUE, ec='white', lw=.8,
-                       zorder=3, label='P1–P5 (Poland)' if i == 0 and v == 'final' else None)
+            low = {k: S[v][k]['rankings'][m]['lower']
+                   for k in (TASKS if v == 'final' else DEVELOPMENT)}
+            ax.plot([min(low.values()), max(low.values())], [y[i]]*2, color=LINK, lw=1.4, zorder=1)
+            for group, marker, size, color, name in (
+                    (('S',), '^', 46, PURPLE, 'S (Slovakia)'),
+                    (('T1',), 'D', 30, GREEN, 'T1 (Taiwan, China)'),
+                    (POLAND, 'o', 34, BLUE, 'P1–P5 (Poland)')):
+                x = [low[k] for k in group if k in low]
+                ax.scatter(x, [y[i]]*len(x), marker=marker, s=size, color=color, ec='white', lw=.8,
+                           zorder=4 if group == ('S',) else 3,
+                           label=name if i == 0 and v == 'final' else None)
         ax.set_title(title, fontsize=8.5, loc='left', weight='bold')
         ax.set(xlim=(-.024, .004), ylim=(-.6, 8.6))
         ax.set_xticks([-.02, -.015, -.01, -.005, 0], ['−0.020', '−0.015', '−0.010', '−0.005', '0'])
@@ -198,11 +281,11 @@ def figure11(S, root):
     axes[0].text(-.0203, 8.45, 'margin', ha='right', va='center', fontsize=7.5, color=ORANGE)
     fig.supxlabel('One-sided 95% lower bound of the difference in AUC', fontsize=8)
     fig.legend(*axes[0].get_legend_handles_labels(), frameon=False, loc='outside upper right',
-               ncol=2, handletextpad=.2)
+               ncol=3, handletextpad=.2)
     return fig
 
 
-def figure12(S, root):
+def figure16(S, root):
     """How often a column is among the first 15 of the proposed ranking on the Polish tasks."""
     F, flag = S['final'], '_missing'
     count = {}
@@ -244,10 +327,10 @@ def main():
     args = p.parse_args()
     S = json.loads((args.results/'summary.json').read_text(encoding='utf8'))
     args.out.mkdir(parents=True, exist_ok=True)
-    for i, draw in {6: figure6, 8: figure8, 9: figure9, 10: figure10, 11: figure11,
-                    12: figure12}.items():
-        if i == 9 and not (DATA/FILES['P1']['file']).exists():
-            print('Figure 9 skipped: run get_data.py first')
+    for i, draw in {6: figure6, 8: figure8, 9: figure9, 12: figure12, 13: figure13, 14: figure14,
+                    15: figure15, 16: figure16}.items():
+        if i == 13 and not (DATA/FILES['P1']['file']).exists():
+            print('Figure 13 skipped: run get_data.py first')
             continue
         fig = draw(S, args.results)
         for kind in ('png', 'pdf'):

@@ -3,7 +3,7 @@
     python summarize.py                        uses paper_results/ (the folds behind the paper)
     python summarize.py --results results      uses your own runs
 
-Writes tables.md (Tables 3-9 and the numbers of Sections 5.1, 5.2 and 5.6) and summary.json.
+Writes tables.md (Tables 1 and 4-12 and other numbers of Sections 5 and 7) and summary.json.
 """
 import argparse
 import json
@@ -15,14 +15,18 @@ from ndnit.noninferiority import GRID, bound
 from ndnit.ranking import METHODS
 
 ROOT = Path(__file__).resolve().parent
-TASKS = ('T1', 'P5', 'P4', 'P3', 'P2', 'P1')
-TITLE = {'T1': 'T1 (Taiwan, China)', **{f'P{i}': f'P{i} (Poland)' for i in range(1, 6)}}
+DEVELOPMENT = ('T1', 'P5', 'P4', 'P3', 'P2', 'P1')
+TASKS = ('S',)+DEVELOPMENT
+TITLE = {'S': 'S (Slovakia)', 'T1': 'T1 (Taiwan, China)', **{f'P{i}': f'P{i} (Poland)' for i in range(1, 6)}}
 RANKINGS = dict(ND='Proposed ranking', FARNRS='Dependency only', CI='Supervised redundancy only',
                 JMI='JMI', CMIM='CMIM', mRMR='mRMR', AUC1='AUC of single columns', LASSO='LASSO',
                 RF='Random forest importance')
 RULES = dict(NIT02='Proposed test, margin 0.02', NIT01='Proposed test, margin 0.01',
              NIT03='Proposed test, margin 0.03', FIX10='Ten columns', MAX='Highest inner AUC',
              SD1='One standard deviation')
+SIMULATED = dict(proposed='Proposed', uncorrected='Proposed, uncorrected',
+                 not_significant='No significant difference', highest='Highest inner AUC',
+                 one_sd='One standard deviation')
 CLF = dict(LR='Logistic regression', SVM='SVM', RF='Random forest', HGB='Gradient boosting')
 
 
@@ -87,7 +91,7 @@ def task_summary(folds, original):
             kept[i, j, [f for f in z['orders']['ND'][:K[i, j]] if f in z['varies']]] = 1
     usable = sorted(set().union(*(z['varies'] for z in folds)))
     out = brief(folds, 'ND')
-    out.update(columns=cols, in_use=float(np.median([len(z['varies']) for z in folds])),
+    out.update(gain=compare(A, O), columns=cols, in_use=float(np.median([len(z['varies']) for z in folds])),
                all=A.mean((0, 1)).tolist(), kept=V.mean((0, 1)).tolist(),
                original=O.mean((0, 1)).tolist(), from_original=compare(V, O),
                stability=[stability(kept[:, j][:, usable]) for j in range(4)],
@@ -102,11 +106,12 @@ def task_summary(folds, original):
                rules={r: brief(folds, 'ND', r) for r in RULES},
                rankings={m: brief(folds, m) for m in METHODS if m in folds[0]['rules']})
     if 'Random' in folds[0]['metrics']:
-        refs = {n: compare(V, values(folds, n)) for n in ('Random', 'Altman5')}
+        refs = {n: compare(V, values(folds, n)) for n in ('Random', 'Altman5')
+                if n in folds[0]['metrics']}
         top = 0
         tests = sorted([(compare(V, O)['p'], 'original')]+[(v['p'], n) for n, v in refs.items()])
         for i, (p, n) in enumerate(tests):              # Holm
-            top = max(top, min(1, p*(3-i)))
+            top = max(top, min(1, p*(len(tests)-i)))
             if n in refs:
                 refs[n]['p_holm'] = top
         out['references'] = refs
@@ -147,53 +152,79 @@ def main():
          for v, d in (('final', final), ('ablation', none))}
     F, G = S['final'], S['ablation']
     S['only'] = {k: float(values(read(root, 'only', k), 'Flags')[:, :, 0].mean())
-                 for k in TASKS[1:]}
+                 for k in TASKS if k != 'T1'}
     S['sensitivity'] = {n: brief(read(root, d, 'P1'), 'ND') for n, d in (
         ('radius 0.10', 'none_r0.1'), ('radius 0.20', 'none_r0.2'),
         ('no winsorizing', 'none_noclip'))}
     heads = [TITLE[k] for k in TASKS]
-    text = [table('Table 3. Main results of the proposed method',
+    later = json.loads((root/'add_time'/'summary.json').read_text(encoding='utf8'))
+    simulation = json.loads((root/'simulation.json').read_text(encoding='utf8'))
+    s = F['S']
+    text = [table('Table 1. Simulation: share of data sets with 20 or fewer of 60 columns',
+                  ['Firms', 'Bankrupt', 'True loss']+list(SIMULATED.values())
+                  + ['Error of the proposed rule', 'Fold correlation'],
+                  [[str(v['n']), f"{v['share']:.0%}", str(v['target'] or 'none')]
+                   + [f"{100*v['rules'][n]['shortened']:.1f}%" for n in SIMULATED]
+                   + [f"{100*v['rules']['proposed']['error']:.1f}%",
+                      num(v['correlation']['mean'], 2)] for v in simulation]),
+            table('Table 4. Requirements for the independent data S',
+                  ['Requirement', 'Limit', 'Result'],
+                  [['H1: AUC, kept minus all columns', 'LB > −0.02',
+                    f"{sign(s['diff'])} (LB {sign(s['lower'])})"],
+                   ['H2: median number kept', '≤ 30', f"{s['median']:g}"],
+                   ['H3: AUC, all columns minus original indicators', 'LB > 0',
+                    f"{sign(s['gain']['diff'])} (LB {sign(s['gain']['lower'])})"],
+                   ['H4: H1 on later years', 'LB > −0.02',
+                    f"{sign(later['2015-2016']['diff'])} (LB {sign(later['2015-2016']['lower'])})"]]),
+            table('Table 5. Test on later years (training: 2013-2014)',
+                  ['Test years', 'Firms', 'Bankrupt', 'AUC, all', 'AUC, kept', 'Difference', 'LB'],
+                  [[n, str(v['firms']), str(v['bankrupt']), num(v['mean_all']),
+                    num(v['mean_kept']), sign(v['diff']), sign(v['lower'])]
+                   for n in ('2015-2016', '2015', '2016') for v in [later[n]]]),
+            table('Table 6. Main results of the proposed method',
                   ['Task', 'AUC, original', 'AUC, all', 'AUC, kept', 'Difference', 'LB',
                    'Median kept (quartiles)'],
                   [[TITLE[k], num(v['original'][0]), num(v['all'][0]), num(v['kept'][0]),
                     sign(v['diff']), sign(v['lower']), kept(v)] for k, v in F.items()]),
-            table('Table 4. PR-AUC and recall at 10%',
+            table('Table 7. PR-AUC and recall at 10%',
                   ['Task', 'PR-AUC, original', 'PR-AUC, all', 'PR-AUC, kept',
                    'Recall, original', 'Recall, all', 'Recall, kept'],
                   [[TITLE[k]]+[num(v[n][i], 3) for i in (1, 2) for n in ('original', 'all', 'kept')]
                    for k, v in F.items()]),
-            table('Table 5. Results without columns for missing values',
+            table('Table 8. Results without columns for missing values',
                   ['Task', 'AUC, all', 'AUC, kept', 'Difference', 'LB', 'Median kept (quartiles)'],
                   [[TITLE[k], num(v['all'][0]), num(v['kept'][0]), sign(v['diff']),
                     sign(v['lower']), kept(v)] for k, v in G.items()]),
-            table('Table 6. Rules for the number of columns: median number (LB)', ['Rule']+heads,
+            table('Table 9. Rules for the number of columns: median number (LB)', ['Rule']+heads,
                   [[name]+[entry(F[k]['rules'][r]) for k in TASKS] for r, name in RULES.items()])]
-    for i, v, what in ((7, F, 'with'), (8, G, 'without')):
+    for i, v, what, show in ((10, F, 'with', TASKS), (11, G, 'without', DEVELOPMENT)):
         text.append(table(f'Table {i}. Nine rankings with the same test, {what} columns for '
-                          'missing values: median number (LB)', ['Ranking']+heads,
-                          [[name]+[entry(v[k]['rankings'][m]) if m in v[k]['rankings'] else ''
-                                   for k in TASKS] for m, name in RANKINGS.items()]))
-    text.append(table('Table 9. Results by classifier',
+                          'missing values: median number (LB)', ['Ranking']+[TITLE[k] for k in show],
+                          [[name]+[entry(v[k]['rankings'][m]) for k in show]
+                           for m, name in RANKINGS.items()]))
+    text.append(table('Table 12. Results by classifier',
                       ['Task', 'Classifier', 'AUC, original', 'AUC, all', 'AUC, kept', 'LB',
                        'Median kept'],
                       [[TITLE[k], CLF[c], num(v['original']), num(v['all']), num(v['kept']),
                         sign(v['lower'])+('*' if v['lower'] <= -.02 else ''), f"{v['median']:g}"]
                        for k in TASKS for c, v in F[k]['by_classifier'].items()]))
-    text.append(table('Section 5.1. Kept columns against reference points',
+    text.append(table('Section 7.2. Kept columns against reference points',
                       ['Task', 'Random: difference', 'Random: adjusted p', 'Altman: difference',
                        'Altman: adjusted p'],
-                      [[TITLE[k]]+[f(v[n][x]) for n in ('Random', 'Altman5')
+                      [[TITLE[k]]+[f(v[n][x]) if n in v else '–' for n in ('Random', 'Altman5')
                                    for x, f in (('diff', sign), ('p_holm', '{:.1e}'.format))]
                        for k in TASKS for v in [F[k]['references']]]))
-    text.append(table('Section 5.2. Columns for missing values',
-                      ['Task', 'Kept minus original', 'LB', 'AUC of these columns alone'],
-                      [[TITLE[k], sign(F[k]['from_original']['diff']),
+    text.append(table('Section 7.3. Columns for missing values',
+                      ['Task', 'All minus original', 'LB', 'Kept minus original', 'LB',
+                       'AUC of these columns alone'],
+                      [[TITLE[k], sign(F[k]['gain']['diff']), sign(F[k]['gain']['lower']),
+                        sign(F[k]['from_original']['diff']),
                         sign(F[k]['from_original']['lower']), num(S['only'][k])]
-                       for k in TASKS[1:]]))
-    text.append(table('Section 5.6. Stability index of the kept columns', ['Task']+list(CLF.values()),
+                       for k in TASKS if k != 'T1']))
+    text.append(table('Section 7.7. Stability index of the kept columns', ['Task']+list(CLF.values()),
                       [[TITLE[k]]+['–' if x is None else num(x, 2) for x in F[k]['stability']]
                        for k in TASKS]))
-    text.append(table('Section 5.6. Sensitivity on P1 without columns for missing values',
+    text.append(table('Section 7.7. Sensitivity on P1 without columns for missing values',
                       ['Setting', 'Median number', 'LB'],
                       [[n, f"{v['median']:g}", sign(v['lower'])]
                        for n, v in S['sensitivity'].items()]))

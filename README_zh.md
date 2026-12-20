@@ -22,12 +22,15 @@
 
 | 任务 | AUC，原始指标 | AUC，全部列 | AUC，保留的列 | 下限 | 保留个数的中位数 |
 |---|---|---|---|---|---|
+| S（斯洛伐克，独立检验） | 0.9282 | 0.9281 | 0.9251 | −0.0107 | 103 列中的 30 列 |
 | T1（中国台湾） | 0.9363 | 0.9363 | 0.9297 | −0.0129 | 93 列中的 20 列 |
 | P5（波兰，提前 5 年） | 0.8538 | 0.9267 | 0.9286 | −0.0005 | 69 列中的 50 列 |
 | P4（波兰，提前 4 年） | 0.8184 | 0.8733 | 0.8739 | −0.0028 | 71 列中的 50 列 |
 | P3（波兰，提前 3 年） | 0.8232 | 0.8953 | 0.8928 | −0.0054 | 73 列中的 73 列 |
 | P2（波兰，提前 2 年） | 0.8355 | 0.9064 | 0.9004 | −0.0109 | 73 列中的 30 列 |
 | P1（波兰，提前 1 年） | 0.8904 | 0.9324 | 0.9266 | −0.0120 | 73 列中的 15 列 |
+
+T1 和 P1 至 P5 在研制方法时用过。S 是独立检验：样本和判断标准在用它跑任何模型之前就写定了。事先写定的四项要求中三项达标（AUC 之差、保留个数、跨年检验）；第四项“加入缺失标记列能提高 AUC”没有达标，在这份数据上加不加这些列没有差别（见 `paper_results/tables.md` 的表 4）。
 
 全部表格见 [paper_results/tables.md](paper_results/tables.md)。
 
@@ -49,11 +52,14 @@ python -m unittest discover tests
 python get_data.py
 ```
 
-这条命令从 UCI 下载两套公开数据，并与论文所用的文件核对：
+这条命令下载三套公开数据，并与论文所用的文件核对：
 
 - *Taiwanese Bankruptcy Prediction*（中国台湾企业），<https://doi.org/10.24432/C5004D>（任务 T1）
 - Polish Companies Bankruptcy，<https://doi.org/10.24432/C5F600>（`1year.arff` 对应任务 P5，依次类推，
   `5year.arff` 对应任务 P1）
+- *Dataset of financial ratios of Slovak companies*（斯洛伐克企业，Mendeley Data），
+  <https://doi.org/10.17632/j89csb932y.2>（任务 S）。`ndnit/data.py` 里的 `slovakia` 把同一家企业的记录连起来，
+  再抽出 10,004 家企业，每家只用一次
 
 ## 重现论文的表和图
 
@@ -61,7 +67,7 @@ python get_data.py
 
 ```
 python summarize.py        # 生成 paper_results/tables.md 和 summary.json
-python figures.py          # 生成图 6 和图 8 至图 12（图 9 需要先下载数据）
+python figures.py          # 生成图 6、8、9 和图 12 至图 16（图 13 需要先下载数据）
 ```
 
 **从原始数据重新计算。** 每项任务一条命令，每个外层折写一个文件到 `results/`；中断以后再运行，会接着算。
@@ -69,12 +75,15 @@ python figures.py          # 生成图 6 和图 8 至图 12（图 9 需要先下
 | 命令 | 用在哪里 |
 |---|---|
 | `python run.py --task T1` | 所有表（T1 没有缺失值，第 0 步不增加列） |
-| `python run.py --task P1 --flags add`，P2 至 P5 相同 | 表 3、4、6、7、9；图 6、8 至 12 |
-| `python run.py --task P1`，P2 至 P5 相同 | 表 3（原始指标）、5、8；图 8、9、11 |
-| `python run.py --task P1 --flags only`，P2 至 P5 相同 | 5.2 节，只用标记列 |
-| `python run.py --task P1 --methods ND --radius 0.1` | 5.6 节，敏感性 |
-| `python run.py --task P1 --methods ND --radius 0.2` | 5.6 节，敏感性 |
-| `python run.py --task P1 --methods ND --no-clip` | 5.6 节，敏感性 |
+| `python run.py --task P1 --flags add`，P2 至 P5 和 S 相同 | 表 6、7、9、10、12；图 6、12 至 16 |
+| `python run.py --task P1`，P2 至 P5 相同；S 加上 `--methods ND` | 表 6（原始指标）、8、11；图 12、13、15 |
+| `python run.py --task P1 --flags only`，P2 至 P5 和 S 相同 | 7.3 节，只用标记列 |
+| `python run.py --task S --flags add --out-of-time --methods ND`，再运行 `python temporal.py --results results` | 表 5，跨年检验 |
+| `python simulate.py --out results` | 表 1；图 8、9（一到两小时） |
+| `python simulate_margin.py --out results` | 第 5.2 节，界限处单次检验的实测通过率与正态模型的对比（约五分钟，在 `simulate.py` 之后运行） |
+| `python run.py --task P1 --methods ND --radius 0.1` | 7.7 节，敏感性 |
+| `python run.py --task P1 --methods ND --radius 0.2` | 7.7 节，敏感性 |
+| `python run.py --task P1 --methods ND --no-clip` | 7.7 节，敏感性 |
 
 然后运行 `python summarize.py --results results` 和 `python figures.py --results results`。
 
@@ -93,6 +102,9 @@ python figures.py          # 生成图 6 和图 8 至图 12（图 9 需要先下
 ```
 get_data.py              下载数据
 run.py                   对一项任务做实验
+temporal.py              跨年检验（任务 S）
+simulate.py              真实损失已知的模拟实验，检验第 2 步
+simulate_margin.py       界限处的单次检验：模拟结果与正态模型对比
 summarize.py             论文的表格和其他数字
 figures.py               论文的数据图
 ndnit/data.py            读数据、加标记列、嵌套交叉验证的划分
@@ -120,4 +132,4 @@ paper_results/           论文所用的每一折的结果
 
 ## 许可
 
-程序采用 [MIT 许可证](LICENSE)。仓库不含数据，数据的使用条件见 UCI 的页面。
+程序采用 [MIT 许可证](LICENSE)。仓库不含数据，数据的使用条件见 UCI 和 Mendeley Data 的页面。

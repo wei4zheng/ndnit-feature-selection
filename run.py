@@ -12,7 +12,7 @@ from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
 from time import perf_counter
 from ndnit import SEED, cuda
-from ndnit.data import DATA, TASKS, load
+from ndnit.data import DATA, LATER, TASKS, load
 from ndnit.experiment import flags_fold, fold, init
 from ndnit.ranking import METHODS
 
@@ -29,6 +29,8 @@ def main():
     p.add_argument('--radius', type=float, default=.15, help='neighborhood radius')
     p.add_argument('--no-clip', action='store_true', help='omit winsorizing')
     p.add_argument('--folds', type=int, nargs='+', default=range(20), choices=range(20))
+    p.add_argument('--out-of-time', action='store_true',
+                   help='task S: train on the firms of 2013-2014, test on those of 2015-2016')
     p.add_argument('--backend', default='auto', choices=('auto', 'cpu', 'cuda'),
                    help='where the neighborhoods are counted; the results are identical')
     p.add_argument('--workers', type=int, default=16, help='processes for model fitting')
@@ -48,6 +50,10 @@ def main():
         setting += f'_r{args.radius}'
     if not clip:
         setting += '_noclip'
+    if args.out_of_time:
+        if args.task != 'S':
+            p.error('--out-of-time needs --task S')
+        setting, args.folds = setting+'_time', [LATER]
     dest = args.out/setting
     dest.mkdir(parents=True, exist_ok=True)
     x, y, cols, altman = load(args.task, args.flags, args.data)

@@ -1,0 +1,65 @@
+[
+ {
+  "n": 1000,
+  "share": 0.1,
+  "reps": 2000,
+  "rank_correlation": -0.16448081341425708,
+  "skewness_of_mean": -0.15581471937399338,
+  "proposed": {
+   "observed": 0.04,
+   "equation_14": 0.035870820067183146,
+   "two_correlations": 0.036669553829676155,
+   "normal": 0.036645,
+   "independent": 0.036907999999999996
+  },
+  "uncorrected": {
+   "observed": 0.17,
+   "equation_14": 0.15184064975653153,
+   "two_correlations": 0.15257886793189543,
+   "normal": 0.152835,
+   "independent": 0.157612
+  }
+ },
+ {
+  "n": 2000,
+  "share": 0.1,
+  "reps": 2000,
+  "rank_correlation": -0.13455131087162664,
+  "skewness_of_mean": -0.18513550703382167,
+  "proposed": {
+   "observed": 0.0395,
+   "equation_14": 0.03002596812611178,
+   "two_correlations": 0.030917038514924774,
+   "normal": 0.03101,
+   "independent": 0.032051
+  },
+  "uncorrected": {
+   "observed": 0.1585,
+   "equation_14": 0.14004921956170155,
+   "two_correlations": 0.1409116103512913,
+   "normal": 0.14205,
+   "independent": 0.150496
+  }
+ },
+ {
+  "n": 5000,
+  "share": 0.05,
+  "reps": 1000,
+  "rank_correlation": -0.18203611240497916,
+  "skewness_of_mean": -0.24377174836843304,
+  "proposed": {
+   "observed": 0.046,
+   "equation_14": 0.024866088433906298,
+   "two_correlations": 0.0258403254123994,
+   "normal": 0.02574,
+   "independent": 0.028952000000000006
+  },
+  "uncorrected": {
+   "observed": 0.151,
+   "equation_14": 0.1283481973410199,
+   "two_correlations": 0.12943479404662178,
+   "normal": 0.12959,
+   "independent": 0.142362
+  }
+ }
+]

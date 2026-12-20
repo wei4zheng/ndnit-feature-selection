@@ -1,10 +1,11 @@
 """One outer fold of the nested cross-validation."""
 from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
+from pathlib import Path
 from threading import Lock
 import numpy as np
 from threadpoolctl import threadpool_limits
-from .data import load, splits
+from .data import LATER, load, out_of_time, slovakia, splits
 from .models import CLASSIFIERS, make_model, metrics, prepare, seed, varying
 from .noninferiority import GRID, bound, rules
 from .ranking import INFORMATION, NEIGHBORHOOD, rank
@@ -15,15 +16,16 @@ OUTER = 10          # splits 0-9 are the inner ones, split 10 is the outer one
 # --- worker processes ------------------------------------------------------------------------
 
 def init(task, flags, radius, clip, backend, data):
-    global X, Y, RADIUS, CLIP, BACKEND, LIMIT
+    global X, Y, YEAR, RADIUS, CLIP, BACKEND, LIMIT
     LIMIT = threadpool_limits(1)
     X, Y, _, _ = load(task, flags, data)
+    YEAR = slovakia(Path(data)/'slovakia')['year'].to_numpy() if task == 'S' else None
     RADIUS, CLIP, BACKEND = radius, clip, backend
 
 
 @lru_cache(2)
 def partitions(f):
-    return splits(Y, f)
+    return out_of_time(Y, YEAR) if f == LATER else splits(Y, f)
 
 
 @lru_cache(12)

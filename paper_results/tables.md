@@ -1,7 +1,57 @@
-**Table 3. Main results of the proposed method**
+**Table 1. Simulation: share of data sets with 20 or fewer of 60 columns**
+
+| Firms | Bankrupt | True loss | Proposed | Proposed, uncorrected | No significant difference | Highest inner AUC | One standard deviation | Error of the proposed rule | Fold correlation |
+|---|---|---|---|---|---|---|---|---|---|
+| 1000 | 10% | none | 79.8% | 96.5% | 99.9% | 97.7% | 100.0% | 0.1% | 0.09 |
+| 1000 | 10% | 0.005 | 12.7% | 41.6% | 97.1% | 22.4% | 93.4% | 1.8% | 0.15 |
+| 1000 | 10% | 0.01 | 8.7% | 32.2% | 95.5% | 15.6% | 90.3% | 1.2% | 0.15 |
+| 1000 | 10% | 0.015 | 5.8% | 22.8% | 93.2% | 10.2% | 85.5% | 1.8% | 0.15 |
+| 1000 | 10% | 0.02 | 3.5% | 16.4% | 90.0% | 6.5% | 79.4% | 2.5% | 0.15 |
+| 1000 | 10% | 0.025 | 1.8% | 10.9% | 85.1% | 3.9% | 71.8% | 1.8% | 0.16 |
+| 1000 | 10% | 0.03 | 1.1% | 7.0% | 79.7% | 2.1% | 64.2% | 1.1% | 0.16 |
+| 1000 | 10% | 0.04 | 0.3% | 2.6% | 65.8% | 0.6% | 45.4% | 0.3% | 0.16 |
+| 2000 | 10% | none | 99.1% | 100.0% | 100.0% | 97.0% | 100.0% | 1.6% | 0.07 |
+| 2000 | 10% | 0.005 | 31.6% | 67.5% | 96.9% | 8.1% | 95.2% | 0.4% | 0.12 |
+| 2000 | 10% | 0.01 | 17.8% | 46.9% | 92.3% | 3.1% | 89.7% | 1.8% | 0.13 |
+| 2000 | 10% | 0.015 | 8.8% | 28.5% | 84.5% | 1.1% | 80.2% | 1.7% | 0.13 |
+| 2000 | 10% | 0.02 | 3.8% | 15.8% | 73.9% | 0.4% | 67.0% | 3.8% | 0.13 |
+| 2000 | 10% | 0.025 | 1.2% | 7.4% | 61.5% | 0.1% | 51.7% | 1.2% | 0.14 |
+| 2000 | 10% | 0.03 | 0.4% | 3.4% | 46.9% | 0.1% | 36.5% | 0.4% | 0.14 |
+| 2000 | 10% | 0.04 | 0.0% | 0.2% | 22.2% | 0.0% | 13.8% | 0.0% | 0.14 |
+| 5000 | 5% | none | 100.0% | 100.0% | 100.0% | 97.4% | 100.0% | 0.1% | 0.06 |
+| 5000 | 5% | 0.005 | 47.7% | 80.8% | 96.4% | 5.5% | 96.8% | 0.3% | 0.10 |
+| 5000 | 5% | 0.01 | 26.0% | 59.1% | 90.7% | 1.5% | 90.3% | 1.4% | 0.11 |
+| 5000 | 5% | 0.015 | 9.7% | 34.1% | 80.3% | 0.3% | 77.1% | 1.6% | 0.11 |
+| 5000 | 5% | 0.02 | 4.6% | 15.1% | 64.0% | 0.0% | 60.9% | 4.6% | 0.11 |
+| 5000 | 5% | 0.025 | 1.2% | 6.2% | 45.3% | 0.0% | 40.1% | 1.2% | 0.12 |
+| 5000 | 5% | 0.03 | 0.3% | 2.2% | 28.1% | 0.0% | 25.1% | 0.3% | 0.12 |
+| 5000 | 5% | 0.04 | 0.0% | 0.2% | 7.5% | 0.0% | 5.0% | 0.0% | 0.12 |
+
+
+**Table 4. Requirements for the independent data S**
+
+| Requirement | Limit | Result |
+|---|---|---|
+| H1: AUC, kept minus all columns | LB > −0.02 | −0.0030 (LB −0.0107) |
+| H2: median number kept | ≤ 30 | 30 |
+| H3: AUC, all columns minus original indicators | LB > 0 | −0.0002 (LB −0.0063) |
+| H4: H1 on later years | LB > −0.02 | −0.0046 (LB −0.0144) |
+
+
+**Table 5. Test on later years (training: 2013-2014)**
+
+| Test years | Firms | Bankrupt | AUC, all | AUC, kept | Difference | LB |
+|---|---|---|---|---|---|---|
+| 2015-2016 | 3977 | 97 | 0.9374 | 0.9328 | −0.0046 | −0.0144 |
+| 2015 | 2419 | 59 | 0.9474 | 0.9352 | −0.0122 | −0.0232 |
+| 2016 | 1558 | 38 | 0.9251 | 0.9309 | +0.0058 | −0.0123 |
+
+
+**Table 6. Main results of the proposed method**
 
 | Task | AUC, original | AUC, all | AUC, kept | Difference | LB | Median kept (quartiles) |
 |---|---|---|---|---|---|---|
+| S (Slovakia) | 0.9282 | 0.9281 | 0.9251 | −0.0030 | −0.0107 | 30 of 103 (15–50) |
 | T1 (Taiwan, China) | 0.9363 | 0.9363 | 0.9297 | −0.0066 | −0.0129 | 20 of 93 (8–50) |
 | P5 (Poland) | 0.8538 | 0.9267 | 0.9286 | +0.0019 | −0.0005 | 50 of 69 (50–50) |
 | P4 (Poland) | 0.8184 | 0.8733 | 0.8739 | +0.0006 | −0.0028 | 50 of 71 (50–71) |
@@ -10,10 +60,11 @@
 | P1 (Poland) | 0.8904 | 0.9324 | 0.9266 | −0.0058 | −0.0120 | 15 of 73 (15–35) |
 
 
-**Table 4. PR-AUC and recall at 10%**
+**Table 7. PR-AUC and recall at 10%**
 
 | Task | PR-AUC, original | PR-AUC, all | PR-AUC, kept | Recall, original | Recall, all | Recall, kept |
 |---|---|---|---|---|---|---|
+| S (Slovakia) | 0.480 | 0.501 | 0.473 | 0.767 | 0.765 | 0.756 |
 | T1 (Taiwan, China) | 0.427 | 0.427 | 0.396 | 0.770 | 0.770 | 0.743 |
 | P5 (Poland) | 0.381 | 0.560 | 0.570 | 0.554 | 0.737 | 0.745 |
 | P4 (Poland) | 0.320 | 0.430 | 0.438 | 0.507 | 0.616 | 0.616 |
@@ -22,10 +73,11 @@
 | P1 (Poland) | 0.520 | 0.663 | 0.652 | 0.613 | 0.716 | 0.711 |
 
 
-**Table 5. Results without columns for missing values**
+**Table 8. Results without columns for missing values**
 
 | Task | AUC, all | AUC, kept | Difference | LB | Median kept (quartiles) |
 |---|---|---|---|---|---|
+| S (Slovakia) | 0.9282 | 0.9218 | −0.0065 | −0.0132 | 30 of 60 (10–50) |
 | T1 (Taiwan, China) | 0.9363 | 0.9297 | −0.0066 | −0.0129 | 20 of 93 (8–50) |
 | P5 (Poland) | 0.8538 | 0.8534 | −0.0004 | −0.0035 | 63 of 63 (50–63) |
 | P4 (Poland) | 0.8184 | 0.8194 | +0.0010 | −0.0043 | 50 of 62 (50–62) |
@@ -34,34 +86,34 @@
 | P1 (Poland) | 0.8904 | 0.8889 | −0.0015 | −0.0080 | 46.5 of 63 (15–63) |
 
 
-**Table 6. Rules for the number of columns: median number (LB)**
+**Table 9. Rules for the number of columns: median number (LB)**
 
-| Rule | T1 (Taiwan, China) | P5 (Poland) | P4 (Poland) | P3 (Poland) | P2 (Poland) | P1 (Poland) |
-|---|---|---|---|---|---|---|
-| Proposed test, margin 0.02 | 20 (−0.0129) | 50 (−0.0005) | 50 (−0.0028) | 73 (−0.0054) | 30 (−0.0109) | 15 (−0.0120) |
-| Proposed test, margin 0.01 | 93 (−0.0044) | 50 (0.0000) | 71 (−0.0013) | 73 (−0.0021) | 50 (−0.0024) | 50 (−0.0057) |
-| Proposed test, margin 0.03 | 8 (−0.0192) | 50 (−0.0072) | 50 (−0.0112) | 50 (−0.0177) | 30 (−0.0161) | 15 (−0.0209*) |
-| Ten columns | 10 (−0.0150) | 10 (−0.0784*) | 10 (−0.0912*) | 10 (−0.0781*) | 10 (−0.0524*) | 10 (−0.0418*) |
-| Highest inner AUC | 93 (−0.0021) | 50 (+0.0004) | 71 (−0.0011) | 73 (−0.0021) | 73 (−0.0016) | 30 (−0.0041) |
-| One standard deviation | 8 (−0.0187) | 50 (−0.0139) | 50 (−0.0207*) | 50 (−0.0178) | 30 (−0.0118) | 15 (−0.0185) |
-
-
-**Table 7. Nine rankings with the same test, with columns for missing values: median number (LB)**
-
-| Ranking | T1 (Taiwan, China) | P5 (Poland) | P4 (Poland) | P3 (Poland) | P2 (Poland) | P1 (Poland) |
-|---|---|---|---|---|---|---|
-| Proposed ranking | 20 (−0.0129) | 50 (−0.0005) | 50 (−0.0028) | 73 (−0.0054) | 30 (−0.0109) | 15 (−0.0120) |
-| Dependency only | 15 (−0.0112) | 50 (−0.0058) | 50 (+0.0015) | 50 (−0.0054) | 30 (−0.0057) | 30 (−0.0109) |
-| Supervised redundancy only | 30 (−0.0095) | 50 (−0.0070) | 50 (−0.0046) | 50 (−0.0067) | 30 (−0.0108) | 30 (−0.0102) |
-| JMI | 20 (−0.0101) | 50 (−0.0094) | 30 (−0.0027) | 50 (−0.0049) | 50 (−0.0078) | 50 (−0.0104) |
-| CMIM | 15 (−0.0104) | 30 (−0.0085) | 30 (+0.0023) | 50 (−0.0049) | 30 (−0.0070) | 30 (−0.0110) |
-| mRMR | 20 (−0.0128) | 50 (−0.0051) | 50 (+0.0006) | 50 (−0.0042) | 50 (−0.0071) | 50 (−0.0089) |
-| AUC of single columns | 30 (−0.0084) | 69 (−0.0092) | 50 (−0.0081) | 50 (−0.0071) | 50 (−0.0083) | 73 (0.0000) |
-| LASSO | 15 (−0.0143) | 30 (−0.0119) | 50 (−0.0054) | 50 (−0.0080) | 20 (−0.0110) | 20 (−0.0113) |
-| Random forest importance | 20 (−0.0076) | 20 (−0.0079) | 15 (−0.0048) | 17.5 (−0.0045) | 30 (−0.0057) | 25 (−0.0098) |
+| Rule | S (Slovakia) | T1 (Taiwan, China) | P5 (Poland) | P4 (Poland) | P3 (Poland) | P2 (Poland) | P1 (Poland) |
+|---|---|---|---|---|---|---|---|
+| Proposed test, margin 0.02 | 30 (−0.0107) | 20 (−0.0129) | 50 (−0.0005) | 50 (−0.0028) | 73 (−0.0054) | 30 (−0.0109) | 15 (−0.0120) |
+| Proposed test, margin 0.01 | 50 (−0.0047) | 93 (−0.0044) | 50 (0.0000) | 71 (−0.0013) | 73 (−0.0021) | 50 (−0.0024) | 50 (−0.0057) |
+| Proposed test, margin 0.03 | 15 (−0.0217*) | 8 (−0.0192) | 50 (−0.0072) | 50 (−0.0112) | 50 (−0.0177) | 30 (−0.0161) | 15 (−0.0209*) |
+| Ten columns | 10 (−0.0233*) | 10 (−0.0150) | 10 (−0.0784*) | 10 (−0.0912*) | 10 (−0.0781*) | 10 (−0.0524*) | 10 (−0.0418*) |
+| Highest inner AUC | 102 (−0.0053) | 93 (−0.0021) | 50 (+0.0004) | 71 (−0.0011) | 73 (−0.0021) | 73 (−0.0016) | 30 (−0.0041) |
+| One standard deviation | 15 (−0.0193) | 8 (−0.0187) | 50 (−0.0139) | 50 (−0.0207*) | 50 (−0.0178) | 30 (−0.0118) | 15 (−0.0185) |
 
 
-**Table 8. Nine rankings with the same test, without columns for missing values: median number (LB)**
+**Table 10. Nine rankings with the same test, with columns for missing values: median number (LB)**
+
+| Ranking | S (Slovakia) | T1 (Taiwan, China) | P5 (Poland) | P4 (Poland) | P3 (Poland) | P2 (Poland) | P1 (Poland) |
+|---|---|---|---|---|---|---|---|
+| Proposed ranking | 30 (−0.0107) | 20 (−0.0129) | 50 (−0.0005) | 50 (−0.0028) | 73 (−0.0054) | 30 (−0.0109) | 15 (−0.0120) |
+| Dependency only | 30 (−0.0129) | 15 (−0.0112) | 50 (−0.0058) | 50 (+0.0015) | 50 (−0.0054) | 30 (−0.0057) | 30 (−0.0109) |
+| Supervised redundancy only | 50 (−0.0100) | 30 (−0.0095) | 50 (−0.0070) | 50 (−0.0046) | 50 (−0.0067) | 30 (−0.0108) | 30 (−0.0102) |
+| JMI | 30 (−0.0074) | 20 (−0.0101) | 50 (−0.0094) | 30 (−0.0027) | 50 (−0.0049) | 50 (−0.0078) | 50 (−0.0104) |
+| CMIM | 40 (−0.0102) | 15 (−0.0104) | 30 (−0.0085) | 30 (+0.0023) | 50 (−0.0049) | 30 (−0.0070) | 30 (−0.0110) |
+| mRMR | 50 (−0.0101) | 20 (−0.0128) | 50 (−0.0051) | 50 (+0.0006) | 50 (−0.0042) | 50 (−0.0071) | 50 (−0.0089) |
+| AUC of single columns | 30 (−0.0110) | 30 (−0.0084) | 69 (−0.0092) | 50 (−0.0081) | 50 (−0.0071) | 50 (−0.0083) | 73 (0.0000) |
+| LASSO | 50 (−0.0084) | 15 (−0.0143) | 30 (−0.0119) | 50 (−0.0054) | 50 (−0.0080) | 20 (−0.0110) | 20 (−0.0113) |
+| Random forest importance | 20 (−0.0120) | 20 (−0.0076) | 20 (−0.0079) | 15 (−0.0048) | 17.5 (−0.0045) | 30 (−0.0057) | 25 (−0.0098) |
+
+
+**Table 11. Nine rankings with the same test, without columns for missing values: median number (LB)**
 
 | Ranking | T1 (Taiwan, China) | P5 (Poland) | P4 (Poland) | P3 (Poland) | P2 (Poland) | P1 (Poland) |
 |---|---|---|---|---|---|---|
@@ -76,10 +128,14 @@
 | Random forest importance | 20 (−0.0076) | 15 (−0.0102) | 15 (−0.0044) | 15 (−0.0099) | 20 (−0.0086) | 20 (−0.0137) |
 
 
-**Table 9. Results by classifier**
+**Table 12. Results by classifier**
 
 | Task | Classifier | AUC, original | AUC, all | AUC, kept | LB | Median kept |
 |---|---|---|---|---|---|---|
+| S (Slovakia) | Logistic regression | 0.9058 | 0.9001 | 0.9033 | −0.0179 | 8 |
+| S (Slovakia) | SVM | 0.9040 | 0.9091 | 0.9044 | −0.0176 | 40 |
+| S (Slovakia) | Random forest | 0.9550 | 0.9543 | 0.9468 | −0.0158 | 50 |
+| S (Slovakia) | Gradient boosting | 0.9481 | 0.9487 | 0.9458 | −0.0113 | 50 |
 | T1 (Taiwan, China) | Logistic regression | 0.9293 | 0.9293 | 0.9241 | −0.0180 | 2 |
 | T1 (Taiwan, China) | SVM | 0.9292 | 0.9292 | 0.9255 | −0.0119 | 50 |
 | T1 (Taiwan, China) | Random forest | 0.9441 | 0.9441 | 0.9321 | −0.0212* | 17.5 |
@@ -106,10 +162,11 @@
 | P1 (Poland) | Gradient boosting | 0.9527 | 0.9596 | 0.9490 | −0.0171 | 50 |
 
 
-**Section 5.1. Kept columns against reference points**
+**Section 7.2. Kept columns against reference points**
 
 | Task | Random: difference | Random: adjusted p | Altman: difference | Altman: adjusted p |
 |---|---|---|---|---|
+| S (Slovakia) | +0.0375 | 2.7e-05 | – | – |
 | T1 (Taiwan, China) | +0.0319 | 3.2e-03 | +0.0121 | 1.0e-02 |
 | P5 (Poland) | +0.0271 | 1.9e-03 | +0.2247 | 5.1e-12 |
 | P4 (Poland) | +0.0163 | 1.8e-04 | +0.2000 | 7.8e-14 |
@@ -118,21 +175,23 @@
 | P1 (Poland) | +0.0497 | 5.5e-08 | +0.1124 | 1.7e-10 |
 
 
-**Section 5.2. Columns for missing values**
+**Section 7.3. Columns for missing values**
 
-| Task | Kept minus original | LB | AUC of these columns alone |
-|---|---|---|---|
-| P5 (Poland) | +0.0748 | +0.0677 | 0.8200 |
-| P4 (Poland) | +0.0555 | +0.0463 | 0.6880 |
-| P3 (Poland) | +0.0695 | +0.0591 | 0.7463 |
-| P2 (Poland) | +0.0649 | +0.0529 | 0.7461 |
-| P1 (Poland) | +0.0362 | +0.0216 | 0.7519 |
+| Task | All minus original | LB | Kept minus original | LB | AUC of these columns alone |
+|---|---|---|---|---|---|
+| S (Slovakia) | −0.0002 | −0.0063 | −0.0031 | −0.0096 | 0.6521 |
+| P5 (Poland) | +0.0729 | +0.0657 | +0.0748 | +0.0677 | 0.8200 |
+| P4 (Poland) | +0.0549 | +0.0462 | +0.0555 | +0.0463 | 0.6880 |
+| P3 (Poland) | +0.0721 | +0.0630 | +0.0695 | +0.0591 | 0.7463 |
+| P2 (Poland) | +0.0709 | +0.0606 | +0.0649 | +0.0529 | 0.7461 |
+| P1 (Poland) | +0.0420 | +0.0308 | +0.0362 | +0.0216 | 0.7519 |
 
 
-**Section 5.6. Stability index of the kept columns**
+**Section 7.7. Stability index of the kept columns**
 
 | Task | Logistic regression | SVM | Random forest | Gradient boosting |
 |---|---|---|---|---|
+| S (Slovakia) | 0.64 | 0.64 | 0.70 | 0.72 |
 | T1 (Taiwan, China) | 0.10 | 0.24 | 0.67 | 0.52 |
 | P5 (Poland) | 0.19 | 0.79 | 0.79 | 0.79 |
 | P4 (Poland) | 0.02 | 0.86 | 0.86 | 0.32 |
@@ -141,7 +200,7 @@
 | P1 (Poland) | 0.69 | 0.79 | 0.82 | 0.54 |
 
 
-**Section 5.6. Sensitivity on P1 without columns for missing values**
+**Section 7.7. Sensitivity on P1 without columns for missing values**
 
 | Setting | Median number | LB |
 |---|---|---|

@@ -23,12 +23,16 @@ between the kept columns and all columns.
 
 | Task | AUC, original indicators | AUC, all columns | AUC, kept columns | LB | Median number kept |
 |---|---|---|---|---|---|
+| S (Slovakia, independent check) | 0.9282 | 0.9281 | 0.9251 | −0.0107 | 30 of 103 |
 | T1 (Taiwan, China) | 0.9363 | 0.9363 | 0.9297 | −0.0129 | 20 of 93 |
 | P5 (Poland, 5 years before) | 0.8538 | 0.9267 | 0.9286 | −0.0005 | 50 of 69 |
 | P4 (Poland, 4 years before) | 0.8184 | 0.8733 | 0.8739 | −0.0028 | 50 of 71 |
 | P3 (Poland, 3 years before) | 0.8232 | 0.8953 | 0.8928 | −0.0054 | 73 of 73 |
 | P2 (Poland, 2 years before) | 0.8355 | 0.9064 | 0.9004 | −0.0109 | 30 of 73 |
 | P1 (Poland, 1 year before) | 0.8904 | 0.9324 | 0.9266 | −0.0120 | 15 of 73 |
+
+T1 and P1 to P5 were used while the method was developed. S is the independent check: its sample and
+requirements were written down before any model was fitted to it. Three of its four requirements were met (difference in AUC, number of columns, test on later years). The fourth, a gain in AUC from the columns for missing values, was not: on these data the columns made no difference (Table 4 in `paper_results/tables.md`).
 
 All tables: [paper_results/tables.md](paper_results/tables.md).
 
@@ -51,13 +55,15 @@ Without one, the program uses the processor. The counts are integers and the sam
 python get_data.py
 ```
 
-downloads the two public data sets from the UCI Machine Learning Repository and compares them with
-the files used in the paper:
+downloads the three public data sets and compares them with the files used in the paper:
 
 - *Taiwanese Bankruptcy Prediction* (companies in Taiwan, China), <https://doi.org/10.24432/C5004D>
   (task T1)
 - Polish Companies Bankruptcy, <https://doi.org/10.24432/C5F600> (`1year.arff` is task P5, ...,
   `5year.arff` is task P1)
+- *Dataset of financial ratios of Slovak companies* (Mendeley Data),
+  <https://doi.org/10.17632/j89csb932y.2> (task S). `slovakia` in `ndnit/data.py` links the records of
+  the same firm and draws the sample of 10,004 firms, each of them used once
 
 ## Reproducing the tables and figures
 
@@ -66,7 +72,7 @@ behind the paper.
 
 ```
 python summarize.py        # paper_results/tables.md and summary.json
-python figures.py          # figures/figure6, 8, 9, 10, 11 and 12 (Figure 9 needs the data)
+python figures.py          # figures/figure6, 8, 9 and 12 to 16 (Figure 13 needs the data)
 ```
 
 **From the raw data.** One command per task; one file per outer fold is written to `results/`, and
@@ -75,12 +81,15 @@ an interrupted run continues where it stopped.
 | Command | Used in |
 |---|---|
 | `python run.py --task T1` | all tables (T1 has no missing values, so Step 0 adds nothing) |
-| `python run.py --task P1 --flags add`, the same for P2 to P5 | Tables 3, 4, 6, 7, 9; Figures 6, 8 to 12 |
-| `python run.py --task P1`, the same for P2 to P5 | Tables 3 (original indicators), 5, 8; Figures 8, 9, 11 |
-| `python run.py --task P1 --flags only`, the same for P2 to P5 | Section 5.2, columns for missing values alone |
-| `python run.py --task P1 --methods ND --radius 0.1` | Section 5.6, sensitivity |
-| `python run.py --task P1 --methods ND --radius 0.2` | Section 5.6, sensitivity |
-| `python run.py --task P1 --methods ND --no-clip` | Section 5.6, sensitivity |
+| `python run.py --task P1 --flags add`, the same for P2 to P5 and S | Tables 6, 7, 9, 10, 12; Figures 6, 12 to 16 |
+| `python run.py --task P1`, the same for P2 to P5; for S with `--methods ND` | Tables 6 (original indicators), 8, 11; Figures 12, 13, 15 |
+| `python run.py --task P1 --flags only`, the same for P2 to P5 and S | Section 7.3, columns for missing values alone |
+| `python run.py --task S --flags add --out-of-time --methods ND`, then `python temporal.py --results results` | Table 5, later years |
+| `python simulate.py --out results` | Table 1; Figures 8 and 9 (one to two hours) |
+| `python simulate_margin.py --out results` | Section 5.2, single test at the margin compared with the normal model (five minutes, after `simulate.py`) |
+| `python run.py --task P1 --methods ND --radius 0.1` | Section 7.7, sensitivity |
+| `python run.py --task P1 --methods ND --radius 0.2` | Section 7.7, sensitivity |
+| `python run.py --task P1 --methods ND --no-clip` | Section 7.7, sensitivity |
 
 Then `python summarize.py --results results` and `python figures.py --results results`.
 
@@ -102,6 +111,9 @@ processes, `--backend cpu` or `--backend cuda` fixes where the neighborhoods are
 ```
 get_data.py              download of the data
 run.py                   experiment for one task
+temporal.py              test on later years (task S)
+simulate.py              simulation of Step 2 with a known loss
+simulate_margin.py       single test at the margin: simulation and normal model
 summarize.py             tables and all other numbers of the paper
 figures.py               data figures of the paper
 ndnit/data.py            loading, 0/1 columns for missing values, nested cross-validation
@@ -131,4 +143,4 @@ Add an entry to `TASKS` in `ndnit/data.py` with the file, the name of the 0/1 la
 ## License
 
 The code is available under the [MIT license](LICENSE). The data are not included; their terms are
-given on the UCI pages.
+given on the UCI and Mendeley Data pages.
