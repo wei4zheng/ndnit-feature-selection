@@ -104,6 +104,8 @@ paper.
 | `python supplement.py temporal --sample paper --columns train` | Section 7.1, sample of Table 5 with indicators dropped by looking at the training years only |
 | `python supplement.py forest --task S --methods ND`, the same for the other six tasks | Section 7.7, random forest refitted without columns that are constant on the training part |
 | `python supplement.py audit` | Sections 6.1 and 7.7, links between healthy and later bankrupt records of S, and ties in recall at 10% |
+| `python checks_simulation.py` | Sections 4.2 and 5.3 and Table A3: levels and bounds of Theorem 6, single tests and errors at three thresholds with estimated rankings (seconds, from the stored results of the two simulations) |
+| `python checks_folds.py` | Sections 6.1, 7.1, 7.5, 7.6 and 7.7, from the stored folds: stricter critical value, the first 30 columns in every fold, intervals between rankings, links in the strict split in time, numbers of columns in use |
 
 `reproduction_paper_all_keep_constant.json` is the run `temporal --sample paper --columns all --keep-constant`,
 renamed; it reproduces Table 5 exactly. Folds 0 to 6 of S in `supplement_results/forest/` were also
@@ -134,6 +136,8 @@ simulate_margin.py       single test at the margin: simulation and normal model
 simulate_ranked.py       simulation with estimated rankings and refitted models
 level_bounds.py          bounds of Theorem 6 and exact level under the normal model
 supplement.py            strict split in time, random forest without constant columns, audit
+checks_simulation.py     single tests, thresholds and Theorem 6 from the stored simulations
+checks_folds.py          further numbers of Sections 6 and 7 from the stored folds
 summarize.py             tables and all other numbers of the paper
 figures.py               data figures of the paper
 ndnit/data.py            loading, 0/1 columns for missing values, nested cross-validation

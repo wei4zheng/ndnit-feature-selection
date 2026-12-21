@@ -97,6 +97,8 @@ python figures.py          # 生成图 6、8、9 和图 12 至图 16（图 13 �
 | `python supplement.py temporal --sample paper --columns train` | 7.1 节：表 5 的样本，指标只看训练年份来剔除 |
 | `python supplement.py forest --task S --methods ND`，其余六项任务相同 | 7.7 节：去掉训练部分里为常数的列后重跑随机森林 |
 | `python supplement.py audit` | 6.1 节和 7.7 节：S 中健康记录与后来破产记录的关联核查，以及前 10% 召回率的并列情况 |
+| `python checks_simulation.py` | 4.2 节、5.3 节和表 A3：定理 6 的检验水平与上下界，估计排序下的单次检验通过率和三档阈值的误选率（几秒钟，用两项模拟已存的结果） |
+| `python checks_folds.py` | 6.1、7.1、7.5、7.6、7.7 节，用已存的逐折结果：更严的临界值、每折固定取前 30 列、排序之间的区间、严格时间划分的记录连接、实际在用的列数 |
 
 `reproduction_paper_all_keep_constant.json` 是 `temporal --sample paper --columns all --keep-constant` 的结果，改了文件名，
 它与表 5 完全一致。`supplement_results/forest/` 里 S 的第 0 至 6 折还同时算了随机森林排序（`--methods ND RF`），
@@ -123,6 +125,8 @@ simulate_margin.py       界限处的单次检验：模拟结果与正态模型�
 simulate_ranked.py       估计排序并重新训练模型的模拟实验
 level_bounds.py          定理 6 的上下界和正态模型下的精确水平
 supplement.py            严格时间划分、去掉常数列重跑随机森林、数据核查
+checks_simulation.py     从已存的模拟结果算单次检验、三档阈值和定理 6 的数
+checks_folds.py          从已存的逐折结果算第 6、7 节的其余数字
 summarize.py             论文的表格和其他数字
 figures.py               论文的数据图
 ndnit/data.py            读数据、加标记列、嵌套交叉验证的划分
