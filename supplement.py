@@ -139,7 +139,8 @@ def bootstrap(y, scores, rng, reduced):
 
 def temporal(args):
     for s in args.seeds:
-        file = OUT/f'temporal_{args.sample}_{args.columns}_{s}.json'
+        suffix = '_keep_constant' if args.keep_constant else ''
+        file = OUT/f'temporal_{args.sample}_{args.columns}_{s}{suffix}.json'
         if file.exists():
             previous = json.loads(file.read_text())['keep_constant']
             print('skip', file.name, 'existing keep_constant =', previous)

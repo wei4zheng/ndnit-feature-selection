@@ -25,12 +25,16 @@ def span(x):
 
 def fold_results():
     h2, fixed, intervals, performance, columns = {}, {}, {}, {}, {}
-    total = 0
+    fixed50 = {}
+    total = over30 = all_columns = effective_sum = 0
     for task in TASKS:
         folds = read(PAPER, 'none' if task == 'T1' else 'add', task)
         d = len(folds[0]['config']['columns'])
         selected, effective = sizes(folds, 'ND')
         total += selected.size
+        over30 += int((selected > 30).sum())
+        all_columns += int((selected == d).sum())
+        effective_sum += int(effective.sum())
         baseline = values(folds, 'ALL')
         chosen = values(folds, 'ND', selected)
         h = h2[task] = {}
@@ -53,22 +57,27 @@ def fold_results():
                 assert np.array_equal(reselected, selected)
             h['t' + str(df)] = dict(
                 count=int((reselected <= 30).sum()),
-                median=median(reselected),
+                median_nominal=median(reselected),
+                median_in_use=median([
+                    len(set(z['orders']['ND'][:k]).intersection(z['varies']))
+                    for z, row in zip(folds, reselected) for k in row
+                ]),
                 **lower_bound((values(folds, 'ND', reselected) - baseline)[:, :, 0].mean(1))
             )
         h['changes'] = [
             [int(i), C[j], int(selected[i, j]), int(reselected[i, j])]
             for i, j in zip(*np.where(selected != reselected))
         ]
-        first30 = values(folds, 'ND', np.full_like(selected, 30))
-        fixed[task] = {
-            c: dict(
-                fixed=lower_bound((first30 - baseline)[:, j, 0]),
-                rule=lower_bound((chosen - baseline)[:, j, 0]),
-                median=median(effective[:, j]),
-            )
-            for j, c in enumerate(C)
-        }
+        for length, table in ((30, fixed), (50, fixed50)):
+            first = values(folds, 'ND', np.full_like(selected, length))
+            table[task] = {
+                c: dict(
+                    fixed=lower_bound((first - baseline)[:, j, 0]),
+                    rule=lower_bound((chosen - baseline)[:, j, 0]),
+                    median=median(effective[:, j]),
+                )
+                for j, c in enumerate(C)
+            }
         intervals[task] = dict(ND=median(effective))
         for name in ('FARNRS', 'CI', 'RF'):
             k, n = sizes(folds, name)
@@ -97,7 +106,10 @@ def fold_results():
     h2.update(total_selections=total)
 
     return dict(
-        h2=h2, fixed_30=fixed, ranking_intervals=intervals, performance=performance, columns=columns
+        h2=h2, fixed_30=fixed, fixed_50=fixed50,
+        selection_summary=dict(over_30=over30, all_columns=all_columns,
+                               mean_in_use=effective_sum / total),
+        ranking_intervals=intervals, performance=performance, columns=columns
     )
 
 
@@ -125,7 +137,7 @@ def temporal_results():
             **{k: z[k] for k in ['k', 'keep_constant', 'in_use', 'classifiers']},
             **a
         )
-        if 'sequential' in f.name:
+        if 'sequential' in f.name and not z['keep_constant']:
             seed = int(f.stem[-8:])
             ids = early['index'].to_numpy()[
                 draw(early, g, (2013, 2014), np.random.default_rng(seed), set())
@@ -138,12 +150,13 @@ def temporal_results():
                 z['test_bankrupt_firms_lost'],
             ]
             splits[seed] = dict(records=len(ids), groups=unique, gap=len(ids) - unique, lost=lost)
-    seq = [a for k, a in temporal.items() if 'sequential' in k]
+    seq = [a for k, a in temporal.items() if 'sequential' in k and not a['keep_constant']]
     assert len(seq) == 10
     ranges = {}
     for key, field in [('diff', 'diff_by_classifier'), ('lower', 'lower_by_classifier')]:
-        ranges[key] = span([a['reduced'][key] for a in seq])
-        ranges['individual_' + key] = span(
+        ranges['four_model_mean_' + key] = span([a[key] for a in seq])
+        ranges['shortened_mean_' + key] = span([a['reduced'][key] for a in seq])
+        ranges['shortened_individual_' + key] = span(
             [a[field][j] for a in seq for j, c in enumerate(C) if c in a['short']]
         )
     temporal['ranges'] = ranges

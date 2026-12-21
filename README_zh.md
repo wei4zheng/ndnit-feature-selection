@@ -98,7 +98,11 @@ python figures.py          # 生成图 6、8、9 和图 12 至图 16（图 13 �
 | `python supplement.py forest --task S --methods ND`，其余六项任务相同 | 7.7 节：去掉训练部分里为常数的列后重跑随机森林 |
 | `python supplement.py audit` | 6.1 节和 7.7 节：S 中健康记录与后来破产记录的关联核查，以及前 10% 召回率的并列情况 |
 | `python checks_simulation.py` | 4.2 节、5.3 节和表 A3：定理 6 的检验水平与上下界，估计排序下的单次检验通过率和三档阈值的误选率（几秒钟，用两项模拟已存的结果） |
-| `python checks_folds.py` | 6.1、7.1、7.5、7.6、7.7 节，用已存的逐折结果：更严的临界值、每折固定取前 30 列、排序之间的区间、严格时间划分的记录连接、实际在用的列数 |
+| `python checks_folds.py` | 6.1、7.1、7.5、7.6、7.7 节，用已存的逐折结果：更严的临界值、每折固定取前 30 列和前 50 列、排序之间的区间、严格时间划分的记录连接、实际在用的列数 |
+
+运行 `checks_folds.py` 时，程序要重新链接斯洛伐克企业的记录。请从 Mendeley Data
+（<https://doi.org/10.17632/j89csb932y.2>）下载原始数据，把 32 个 CSV 文件放在 `data/slovakia/` 下。
+运行 `temporal` 时，加上 `--keep-constant` 会在文件名的 `.json` 前加上 `_keep_constant`，不加时文件名不变。
 
 `reproduction_paper_all_keep_constant.json` 是 `temporal --sample paper --columns all --keep-constant` 的结果，改了文件名，
 它与表 5 完全一致。`supplement_results/forest/` 里 S 的第 0 至 6 折还同时算了随机森林排序（`--methods ND RF`），

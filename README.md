@@ -105,7 +105,11 @@ paper.
 | `python supplement.py forest --task S --methods ND`, the same for the other six tasks | Section 7.7, random forest refitted without columns that are constant on the training part |
 | `python supplement.py audit` | Sections 6.1 and 7.7, links between healthy and later bankrupt records of S, and ties in recall at 10% |
 | `python checks_simulation.py` | Sections 4.2 and 5.3 and Table A3: levels and bounds of Theorem 6, single tests and errors at three thresholds with estimated rankings (seconds, from the stored results of the two simulations) |
-| `python checks_folds.py` | Sections 6.1, 7.1, 7.5, 7.6 and 7.7, from the stored folds: stricter critical value, the first 30 columns in every fold, intervals between rankings, links in the strict split in time, numbers of columns in use |
+| `python checks_folds.py` | Sections 6.1, 7.1, 7.5, 7.6 and 7.7, from the stored folds: stricter critical value, the first 30 or 50 columns in every fold, intervals between rankings, links in the strict split in time, numbers of columns in use |
+
+To rebuild the Slovak record links, `checks_folds.py` needs the 32 original CSV files in
+`data/slovakia/` (Mendeley Data, <https://doi.org/10.17632/j89csb932y.2>).
+For `temporal`, `--keep-constant` adds `_keep_constant` before `.json`. The default names are unchanged.
 
 `reproduction_paper_all_keep_constant.json` is the run `temporal --sample paper --columns all --keep-constant`,
 renamed; it reproduces Table 5 exactly. Folds 0 to 6 of S in `supplement_results/forest/` were also
