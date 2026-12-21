@@ -87,6 +87,21 @@ python figures.py          # 生成图 6、8、9 和图 12 至图 16（图 13 �
 
 然后运行 `python summarize.py --results results` 和 `python figures.py --results results`。
 
+**补充分析。** 结果写到 `supplement_results/`，论文所用的结果已经在里面。
+
+| 命令 | 用在哪里 |
+|---|---|
+| `python simulate_ranked.py --order estimated` 和 `--order fixed` | 5.3 节和表 A2：每个模拟数据集各自估计排序，并在选出的列上重新训练模型 |
+| `python level_bounds.py` | 5.2 节：定理 6 的上下界，以及正态模型下的精确检验水平 |
+| `python supplement.py temporal --seeds 20261216 20261217 ... 20261225` | 7.1 节，严格按时间划分：每一年只用当时已知的标签抽样，常数指标和缺失超过 30% 的指标只看 2013—2014 年来剔除；抽十次 |
+| `python supplement.py temporal --sample paper --columns train` | 7.1 节：表 5 的样本，指标只看训练年份来剔除 |
+| `python supplement.py forest --task S --methods ND`，其余六项任务相同 | 7.7 节：去掉训练部分里为常数的列后重跑随机森林 |
+| `python supplement.py audit` | 6.1 节和 7.7 节：S 中健康记录与后来破产记录的关联核查，以及前 10% 召回率的并列情况 |
+
+`reproduction_paper_all_keep_constant.json` 是 `temporal --sample paper --columns all --keep-constant` 的结果，改了文件名，
+它与表 5 完全一致。`supplement_results/forest/` 里 S 的第 0 至 6 折还同时算了随机森林排序（`--methods ND RF`），
+论文只用 `ND`。`temporal`、`audit` 和 S 的随机森林重跑需要斯洛伐克数据。
+
 **时间。** 在 Intel Core Ultra 7 265F、NVIDIA RTX 5060 Ti、16 个进程的条件下，P1 和 T1 算一个外层折（九种排序）
 需要 3 至 4 分钟；P2 至 P4 的企业更多，时间更长。大部分时间用在训练分类器上。单看本文的排序，不加标记列时最大的
 训练集（9374 家企业、63 列）用一个处理器核心需要 37 秒，用显卡需要 0.9 秒。
@@ -105,6 +120,9 @@ run.py                   对一项任务做实验
 temporal.py              跨年检验（任务 S）
 simulate.py              真实损失已知的模拟实验，检验第 2 步
 simulate_margin.py       界限处的单次检验：模拟结果与正态模型对比
+simulate_ranked.py       估计排序并重新训练模型的模拟实验
+level_bounds.py          定理 6 的上下界和正态模型下的精确水平
+supplement.py            严格时间划分、去掉常数列重跑随机森林、数据核查
 summarize.py             论文的表格和其他数字
 figures.py               论文的数据图
 ndnit/data.py            读数据、加标记列、嵌套交叉验证的划分
@@ -115,6 +133,7 @@ ndnit/models.py          预处理、分类器、评价指标
 ndnit/experiment.py      一个外层折
 tests/                   单元测试，其中有一份按定义直接写成的排序
 paper_results/           论文所用的每一折的结果
+supplement_results/      补充分析的结果
 ```
 
 程序里的排序名称：`ND` 是本文的排序，`FARNRS` 只用邻域依赖度，`CI` 只用监督冗余，`AUC1` 是单个指标的 AUC，

@@ -1,0 +1,315 @@
+{
+ "links": {
+  "read": 51407,
+  "duplicates": 69,
+  "records": [
+   {
+    "year": 2013,
+    "bankrupt": 0,
+    "records": 10248
+   },
+   {
+    "year": 2013,
+    "bankrupt": 1,
+    "records": 72
+   },
+   {
+    "year": 2014,
+    "bankrupt": 0,
+    "records": 11578
+   },
+   {
+    "year": 2014,
+    "bankrupt": 1,
+    "records": 76
+   },
+   {
+    "year": 2015,
+    "bankrupt": 0,
+    "records": 13532
+   },
+   {
+    "year": 2015,
+    "bankrupt": 1,
+    "records": 60
+   },
+   {
+    "year": 2016,
+    "bankrupt": 0,
+    "records": 15733
+   },
+   {
+    "year": 2016,
+    "bankrupt": 1,
+    "records": 39
+   }
+  ],
+  "pairs": {
+   "2013-2014": {
+    "one": 10164,
+    "several": 18,
+    "none": 138,
+    "multiple_parents": 40
+   },
+   "2014-2015": {
+    "one": 11491,
+    "several": 23,
+    "none": 140,
+    "multiple_parents": 65
+   },
+   "2015-2016": {
+    "one": 13220,
+    "several": 18,
+    "none": 354,
+    "multiple_parents": 73
+   }
+  },
+  "repeated_year_groups": 48,
+  "firms": 16275,
+  "eligible_bankrupt": 244,
+  "eligible_healthy": 16031,
+  "sample": [
+   {
+    "year": 2013,
+    "sector": "agriculture",
+    "bankrupt": 0,
+    "records": 350
+   },
+   {
+    "year": 2013,
+    "sector": "agriculture",
+    "bankrupt": 1,
+    "records": 6
+   },
+   {
+    "year": 2013,
+    "sector": "construction",
+    "bankrupt": 0,
+    "records": 310
+   },
+   {
+    "year": 2013,
+    "sector": "construction",
+    "bankrupt": 1,
+    "records": 25
+   },
+   {
+    "year": 2013,
+    "sector": "manufacture",
+    "bankrupt": 0,
+    "records": 1195
+   },
+   {
+    "year": 2013,
+    "sector": "manufacture",
+    "bankrupt": 1,
+    "records": 30
+   },
+   {
+    "year": 2013,
+    "sector": "retail",
+    "bankrupt": 0,
+    "records": 1025
+   },
+   {
+    "year": 2013,
+    "sector": "retail",
+    "bankrupt": 1,
+    "records": 11
+   },
+   {
+    "year": 2014,
+    "sector": "agriculture",
+    "bankrupt": 0,
+    "records": 332
+   },
+   {
+    "year": 2014,
+    "sector": "agriculture",
+    "bankrupt": 1,
+    "records": 6
+   },
+   {
+    "year": 2014,
+    "sector": "construction",
+    "bankrupt": 0,
+    "records": 365
+   },
+   {
+    "year": 2014,
+    "sector": "construction",
+    "bankrupt": 1,
+    "records": 29
+   },
+   {
+    "year": 2014,
+    "sector": "manufacture",
+    "bankrupt": 0,
+    "records": 1136
+   },
+   {
+    "year": 2014,
+    "sector": "manufacture",
+    "bankrupt": 1,
+    "records": 29
+   },
+   {
+    "year": 2014,
+    "sector": "retail",
+    "bankrupt": 0,
+    "records": 1167
+   },
+   {
+    "year": 2014,
+    "sector": "retail",
+    "bankrupt": 1,
+    "records": 11
+   },
+   {
+    "year": 2015,
+    "sector": "agriculture",
+    "bankrupt": 0,
+    "records": 220
+   },
+   {
+    "year": 2015,
+    "sector": "agriculture",
+    "bankrupt": 1,
+    "records": 8
+   },
+   {
+    "year": 2015,
+    "sector": "construction",
+    "bankrupt": 0,
+    "records": 331
+   },
+   {
+    "year": 2015,
+    "sector": "construction",
+    "bankrupt": 1,
+    "records": 20
+   },
+   {
+    "year": 2015,
+    "sector": "manufacture",
+    "bankrupt": 0,
+    "records": 834
+   },
+   {
+    "year": 2015,
+    "sector": "manufacture",
+    "bankrupt": 1,
+    "records": 25
+   },
+   {
+    "year": 2015,
+    "sector": "retail",
+    "bankrupt": 0,
+    "records": 975
+   },
+   {
+    "year": 2015,
+    "sector": "retail",
+    "bankrupt": 1,
+    "records": 6
+   },
+   {
+    "year": 2016,
+    "sector": "agriculture",
+    "bankrupt": 0,
+    "records": 143
+   },
+   {
+    "year": 2016,
+    "sector": "agriculture",
+    "bankrupt": 1,
+    "records": 8
+   },
+   {
+    "year": 2016,
+    "sector": "construction",
+    "bankrupt": 0,
+    "records": 244
+   },
+   {
+    "year": 2016,
+    "sector": "construction",
+    "bankrupt": 1,
+    "records": 13
+   },
+   {
+    "year": 2016,
+    "sector": "manufacture",
+    "bankrupt": 0,
+    "records": 532
+   },
+   {
+    "year": 2016,
+    "sector": "manufacture",
+    "bankrupt": 1,
+    "records": 13
+   },
+   {
+    "year": 2016,
+    "sector": "retail",
+    "bankrupt": 0,
+    "records": 601
+   },
+   {
+    "year": 2016,
+    "sector": "retail",
+    "bankrupt": 1,
+    "records": 4
+   }
+  ],
+  "missing_first42": 155,
+  "missing_last42": 99,
+  "missing_either": 194,
+  "healthy_in_repeated_year_groups": 28
+ },
+ "ties": {
+  "max_auc_error": 0.0,
+  "max_fold_difference": 0.0,
+  "max_mean_difference": 0.0,
+  "LR": {
+   "kept": {
+    "stable": 0.7108333333333333,
+    "expected": 0.7108333333333333
+   },
+   "all": {
+    "stable": 0.7330833333333334,
+    "expected": 0.7330833333333334
+   }
+  },
+  "SVM": {
+   "kept": {
+    "stable": 0.6554166666666668,
+    "expected": 0.6554166666666668
+   },
+   "all": {
+    "stable": 0.6495,
+    "expected": 0.6495
+   }
+  },
+  "RF": {
+   "kept": {
+    "stable": 0.8259166666666665,
+    "expected": 0.8259166666666665
+   },
+   "all": {
+    "stable": 0.8360000000000001,
+    "expected": 0.8360000000000001
+   }
+  },
+  "HGB": {
+   "kept": {
+    "stable": 0.8300833333333333,
+    "expected": 0.8300833333333333
+   },
+   "all": {
+    "stable": 0.8424166666666668,
+    "expected": 0.8424166666666668
+   }
+  }
+ }
+}

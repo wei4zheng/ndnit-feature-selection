@@ -1,0 +1,501 @@
+{
+ "fold": 7,
+ "varies": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  28,
+  29,
+  30,
+  31,
+  32,
+  33,
+  34,
+  35,
+  36,
+  37,
+  38,
+  39,
+  40,
+  41,
+  42,
+  43,
+  44,
+  45,
+  46,
+  47,
+  48,
+  49,
+  50,
+  51,
+  52,
+  53,
+  54,
+  55,
+  56,
+  57,
+  58,
+  59,
+  60,
+  61,
+  62,
+  63,
+  64,
+  65,
+  66,
+  67,
+  68,
+  69,
+  70,
+  71,
+  72,
+  73,
+  74,
+  75,
+  76,
+  77,
+  78,
+  79,
+  80,
+  81,
+  82,
+  83,
+  85,
+  86,
+  87,
+  88,
+  89,
+  90,
+  91,
+  92,
+  93
+ ],
+ "rules": {
+  "ND": {
+   "RF": {
+    "NIT01": {
+     "k": 50,
+     "diff": 0.00011033371939721537,
+     "se": 0.0013418240423276916,
+     "lower": -0.002349381285942746
+    },
+    "NIT02": {
+     "k": 15,
+     "diff": -0.008411268155019868,
+     "se": 0.004547325527817938,
+     "lower": -0.01674702938906078
+    },
+    "NIT03": {
+     "k": 8,
+     "diff": -0.011084906768089176,
+     "se": 0.005847040651713412,
+     "lower": -0.02180319260451178
+    },
+    "MAX": {
+     "k": 50,
+     "diff": 0.00011033371939721537,
+     "se": 0.0013418240423276916,
+     "lower": -0.002349381285942746
+    },
+    "SD1": {
+     "k": 8,
+     "diff": -0.011084906768089176,
+     "se": 0.005847040651713412,
+     "lower": -0.02180319260451178
+    },
+    "FIX10": {
+     "k": 10,
+     "diff": -0.0115347586611803,
+     "se": 0.006485784242415914,
+     "lower": -0.023423933634370946
+    }
+   }
+  }
+ },
+ "stats": {
+  "ND": {
+   "RF": {
+    "94": {
+     "diff": 0.0,
+     "se": 0.0,
+     "lower": 0.0
+    },
+    "50": {
+     "diff": 0.00011033371939721537,
+     "se": 0.0013418240423276916,
+     "lower": -0.002349381285942746
+    },
+    "30": {
+     "diff": -0.00465460672618071,
+     "se": 0.0030430681026041894,
+     "lower": -0.010232894220018125
+    },
+    "20": {
+     "diff": -0.0069510257312139,
+     "se": 0.004008850875340039,
+     "lower": -0.01429970211589
+    },
+    "15": {
+     "diff": -0.008411268155019868,
+     "se": 0.004547325527817938,
+     "lower": -0.01674702938906078
+    },
+    "10": {
+     "diff": -0.0115347586611803,
+     "se": 0.006485784242415914,
+     "lower": -0.023423933634370946
+    },
+    "8": {
+     "diff": -0.011084906768089176,
+     "se": 0.005847040651713412,
+     "lower": -0.02180319260451178
+    },
+    "5": {
+     "diff": -0.02046694101892782,
+     "se": 0.006334453447764579,
+     "lower": -0.032078709555333956
+    },
+    "3": {
+     "diff": -0.03956208561595037,
+     "se": 0.008161150312921937,
+     "lower": -0.05452239579991907
+    },
+    "2": {
+     "diff": -0.04515423802720209,
+     "se": 0.008284752157117763,
+     "lower": -0.06034112435026631
+    },
+    "1": {
+     "diff": -0.13874388738296345,
+     "se": 0.021923169625629006,
+     "lower": -0.17893153314852037
+    }
+   }
+  }
+ },
+ "metrics": {
+  "ND": {
+   "RF": {
+    "94": [
+     0.9261019283746557,
+     0.3720224803053682,
+     0.6363636363636364
+    ],
+    "50": [
+     0.9158402203856749,
+     0.43066918247844455,
+     0.6818181818181818
+    ],
+    "30": [
+     0.9077823691460054,
+     0.3441551279159965,
+     0.6818181818181818
+    ],
+    "20": [
+     0.9073691460055096,
+     0.35931267190025284,
+     0.7272727272727273
+    ],
+    "15": [
+     0.9044765840220386,
+     0.3206194011579426,
+     0.7272727272727273
+    ],
+    "10": [
+     0.9074380165289256,
+     0.3072381424053351,
+     0.7272727272727273
+    ],
+    "8": [
+     0.9070936639118458,
+     0.340650960360278,
+     0.7272727272727273
+    ],
+    "5": [
+     0.9022038567493114,
+     0.3441011855495672,
+     0.7272727272727273
+    ],
+    "3": [
+     0.8884297520661156,
+     0.3012817037079376,
+     0.6363636363636364
+    ],
+    "2": [
+     0.8789256198347108,
+     0.3109330315832831,
+     0.6818181818181818
+    ],
+    "1": [
+     0.8048898071625344,
+     0.16981565609936897,
+     0.36363636363636365
+    ]
+   }
+  },
+  "ALL": {
+   "RF": {
+    "94": [
+     0.9261019283746557,
+     0.3720224803053682,
+     0.6363636363636364
+    ]
+   }
+  },
+  "Altman5": {
+   "RF": {
+    "5": [
+     0.8931818181818183,
+     0.3380706267619886,
+     0.6363636363636364
+    ]
+   }
+  },
+  "Random": {
+   "RF": {
+    "15": [
+     0.9073002754820937,
+     0.30218278157919654,
+     0.6454545454545455
+    ]
+   }
+  }
+ },
+ "orders": {
+  "ND": [
+   85,
+   36,
+   14,
+   73,
+   39,
+   53,
+   0,
+   89,
+   18,
+   35,
+   28,
+   67,
+   37,
+   42,
+   59,
+   22,
+   2,
+   90,
+   1,
+   83,
+   34,
+   68,
+   15,
+   65,
+   9,
+   77,
+   64,
+   16,
+   7,
+   17,
+   8,
+   78,
+   6,
+   41,
+   21,
+   92,
+   93,
+   3,
+   81,
+   51,
+   29,
+   72,
+   88,
+   30,
+   4,
+   52,
+   5,
+   32,
+   56,
+   43,
+   69,
+   33,
+   57,
+   44,
+   19,
+   54,
+   12,
+   58,
+   31,
+   25,
+   60,
+   48,
+   26,
+   27,
+   20,
+   82,
+   75,
+   87,
+   46,
+   79,
+   55,
+   74,
+   49,
+   24,
+   40,
+   91,
+   80,
+   71,
+   63,
+   76,
+   50,
+   11,
+   10,
+   38,
+   47,
+   86,
+   23,
+   13,
+   70,
+   45,
+   61,
+   62,
+   66,
+   84
+  ]
+ },
+ "seconds": 30.94172800000524,
+ "config": {
+  "task": "T1",
+  "flags": "none",
+  "columns": [
+   "ROA(C) before interest and depreciation before interest",
+   "ROA(A) before interest and % after tax",
+   "ROA(B) before interest and depreciation after tax",
+   "Operating Gross Margin",
+   "Realized Sales Gross Margin",
+   "Operating Profit Rate",
+   "Pre-tax net Interest Rate",
+   "After-tax net Interest Rate",
+   "Non-industry income and expenditure/revenue",
+   "Continuous interest rate (after tax)",
+   "Operating Expense Rate",
+   "Research and development expense rate",
+   "Cash flow rate",
+   "Interest-bearing debt interest rate",
+   "Tax rate (A)",
+   "Net Value Per Share (B)",
+   "Net Value Per Share (A)",
+   "Net Value Per Share (C)",
+   "Persistent EPS in the Last Four Seasons",
+   "Cash Flow Per Share",
+   "Revenue Per Share (Yuan \u00a5)",
+   "Operating Profit Per Share (Yuan \u00a5)",
+   "Per Share Net profit before tax (Yuan \u00a5)",
+   "Realized Sales Gross Profit Growth Rate",
+   "Operating Profit Growth Rate",
+   "After-tax Net Profit Growth Rate",
+   "Regular Net Profit Growth Rate",
+   "Continuous Net Profit Growth Rate",
+   "Total Asset Growth Rate",
+   "Net Value Growth Rate",
+   "Total Asset Return Growth Rate Ratio",
+   "Cash Reinvestment %",
+   "Current Ratio",
+   "Quick Ratio",
+   "Interest Expense Ratio",
+   "Total debt/Total net worth",
+   "Debt ratio %",
+   "Net worth/Assets",
+   "Long-term fund suitability ratio (A)",
+   "Borrowing dependency",
+   "Contingent liabilities/Net worth",
+   "Operating profit/Paid-in capital",
+   "Net profit before tax/Paid-in capital",
+   "Inventory and accounts receivable/Net value",
+   "Total Asset Turnover",
+   "Accounts Receivable Turnover",
+   "Average Collection Days",
+   "Inventory Turnover Rate (times)",
+   "Fixed Assets Turnover Frequency",
+   "Net Worth Turnover Rate (times)",
+   "Revenue per person",
+   "Operating profit per person",
+   "Allocation rate per person",
+   "Working Capital to Total Assets",
+   "Quick Assets/Total Assets",
+   "Current Assets/Total Assets",
+   "Cash/Total Assets",
+   "Quick Assets/Current Liability",
+   "Cash/Current Liability",
+   "Current Liability to Assets",
+   "Operating Funds to Liability",
+   "Inventory/Working Capital",
+   "Inventory/Current Liability",
+   "Current Liabilities/Liability",
+   "Working Capital/Equity",
+   "Current Liabilities/Equity",
+   "Long-term Liability to Current Assets",
+   "Retained Earnings to Total Assets",
+   "Total income/Total expense",
+   "Total expense/Assets",
+   "Current Asset Turnover Rate",
+   "Quick Asset Turnover Rate",
+   "Working capitcal Turnover Rate",
+   "Cash Turnover Rate",
+   "Cash Flow to Sales",
+   "Fixed Assets to Assets",
+   "Current Liability to Liability",
+   "Current Liability to Equity",
+   "Equity to Long-term Liability",
+   "Cash Flow to Total Assets",
+   "Cash Flow to Liability",
+   "CFO to Assets",
+   "Cash Flow to Equity",
+   "Current Liability to Current Assets",
+   "Liability-Assets Flag",
+   "Net Income to Total Assets",
+   "Total assets to GNP price",
+   "No-credit Interval",
+   "Gross Profit to Sales",
+   "Net Income to Stockholder's Equity",
+   "Liability to Equity",
+   "Degree of Financial Leverage (DFL)",
+   "Interest Coverage Ratio (Interest expense to EBIT)",
+   "Equity to Liability"
+  ],
+  "methods": [
+   "ND"
+  ],
+  "seed": 20261216,
+  "clip": true,
+  "radius": 0.15,
+  "altman": [
+   53,
+   67,
+   0,
+   93,
+   44
+  ]
+ }
+}

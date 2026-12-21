@@ -25,16 +25,11 @@ PER_BANKRUPT = 40
 LATER = 20                                          # number of the split in time, after folds 0-19
 
 
-@lru_cache(1)
-def slovakia(folder):
-    """Sample of Slovak firms in which every firm occurs once.
+RATIOS = [f'V{i}' for i in range(1, 64)]
 
-    The files hold one record per firm and evaluation year (2013-2016) with 21 ratios for each of
-    the three years before. They contain no firm identifier, but the last two years of a record
-    reappear as the first two years of the same firm's record one year later, which links them.
-    Bankrupt firms enter with their first record marked as bankrupt. For each of them, 40 firms
-    that never went bankrupt are drawn from the same evaluation year.
-    """
+
+def records(folder):
+    """Return distinct records and the count before removing duplicates."""
     frames = []
     for file in sorted(Path(folder).glob('*bankrupt_*.csv')):
         status, sector, year = file.stem.split('_')[:3]
@@ -46,10 +41,15 @@ def slovakia(folder):
     if len(frames) != 32:
         raise ValueError(f'{folder}: expected 32 files, found {len(frames)}')
     df = pd.concat(frames, ignore_index=True)
-    ratios = [f'V{i}' for i in range(1, 64)]
-    df = df.drop_duplicates(['year']+ratios, ignore_index=True)
-    v = df[ratios].round(2).fillna(-9e99).to_numpy(float)
-    year, bad = df['year'].to_numpy(), df['bankrupt'].to_numpy()
+    total = len(df)
+    df = df.drop_duplicates(['year']+RATIOS, ignore_index=True)
+    return df, total
+
+
+def links(df, through=2016, audit=None):
+    """Link consecutive records up to the given evaluation year."""
+    v = df[RATIOS].round(2).fillna(-9e99).to_numpy(float)
+    year = df['year'].to_numpy()
     parent = list(range(len(df)))
 
     def find(i):
@@ -57,14 +57,26 @@ def slovakia(folder):
             parent[i] = parent[parent[i]]
             i = parent[i]
         return i
-    for t in (2013, 2014, 2015):
+    for t in range(2013, through):
         later = defaultdict(list)
         for i in np.flatnonzero(year == t+1):
             later[v[i, :42].tobytes()].append(i)
+        counts = np.zeros(len(df), dtype=int)
         for i in np.flatnonzero(year == t):
             for j in later.get(v[i, 21:].tobytes(), ()):
+                if audit is not None:
+                    counts[i] += 1
+                    counts[j] += 1
                 parent[find(j)] = find(i)
-    firm = np.array([find(i) for i in range(len(df))])
+        if audit is not None:
+            n = counts[year == t]
+            audit[f'{t}-{t+1}'] = dict(one=int(sum(n == 1)), several=int(sum(n > 1)),
+                                       none=int(sum(n == 0)), multiple_parents=int(sum(counts[year == t+1] > 1)))
+    return np.array([find(i) for i in range(len(df))])
+
+
+def paper_ids(df, firm):
+    year, bad = df['year'].to_numpy(), df['bankrupt'].to_numpy()
     failed = np.flatnonzero(bad)
     failed = failed[np.argsort(year[failed], kind='stable')]
     failed = failed[np.unique(firm[failed], return_index=True)[1]]
@@ -76,7 +88,21 @@ def slovakia(folder):
         take = rng.choice(ids, PER_BANKRUPT*int((year[failed] == t).sum()), replace=False)
         used.update(firm[take])
         chosen.append(take)
-    out = df.loc[np.sort(np.concatenate(chosen))]
+    return np.sort(np.concatenate(chosen))
+
+
+@lru_cache(1)
+def slovakia(folder):
+    """Sample of Slovak firms in which every firm occurs once.
+
+    The files hold one record per firm and evaluation year (2013-2016) with 21 ratios for each of
+    the three years before. They contain no firm identifier, but the last two years of a record
+    reappear as the first two years of the same firm's record one year later, which links them.
+    Bankrupt firms enter with their first record marked as bankrupt. For each of them, 40 firms
+    that never went bankrupt are drawn from the same evaluation year.
+    """
+    df, _ = records(folder)
+    out = df.loc[paper_ids(df, links(df))]
     return out.reset_index(drop=True)
 
 

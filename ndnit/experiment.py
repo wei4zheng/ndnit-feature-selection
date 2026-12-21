@@ -58,7 +58,8 @@ def flags_fold(f, d, cpu):
     return dict(fold=f, metrics={'Flags': {c: {d: t.result()} for c, t in tasks.items()}})
 
 
-def fold(f, d, altman, cpu, ranker, methods):
+def fold(f, d, altman, cpu, ranker, methods, classifiers=CLASSIFIERS,
+         fit=fit_job, ranking=rank_job, expected_nd=None):
     """Rank the columns, choose their number and evaluate on the outer test part.
 
     Every model is fitted once, even if several rankings lead to the same columns. For the
@@ -67,7 +68,7 @@ def fold(f, d, altman, cpu, ranker, methods):
     """
     near = tuple(m for m in methods if m in NEIGHBORHOOD)
     info = tuple(m for m in methods if m not in NEIGHBORHOOD)
-    tasks = [[pool.submit(rank_job, f, j, g) for pool, g in ((ranker, near), (cpu, info)) if g]
+    tasks = [[pool.submit(ranking, f, j, g) for pool, g in ((ranker, near), (cpu, info)) if g]
              for j in range(OUTER+1)]
     varies = cpu.submit(varying_job, f).result()
     orders = []
@@ -77,6 +78,8 @@ def fold(f, d, altman, cpu, ranker, methods):
             found.update(task.result())
         orders.append({m: found[m] for m in methods})
     outer = orders[OUTER]
+    if expected_nd is not None and outer['ND'] != expected_nd:
+        raise ValueError(f'Fold {f}: ND order differs from the paper')
     outer.update(ALL=list(range(d)), Altman5=altman)
     for i in range(5):          # random controls use columns that vary on the training data
         p = np.random.default_rng(seed(3, f, i)).permutation(len(varies))
@@ -88,7 +91,7 @@ def fold(f, d, altman, cpu, ranker, methods):
         cols = tuple(sorted(orders[j][name][:k]))
         with lock:
             if (j, c, cols) not in cache:
-                cache[j, c, cols] = cpu.submit(fit_job, f, j, c, cols)
+                cache[j, c, cols] = cpu.submit(fit, f, j, c, cols)
             return cache[j, c, cols]
 
     sizes = [d]+[k for k in GRID if k < d]
@@ -114,14 +117,14 @@ def fold(f, d, altman, cpu, ranker, methods):
                stats={m: {} for m in methods}, metrics={m: {} for m in methods})
     with ThreadPoolExecutor(36) as threads:
         for name, c, picks, stats, values in threads.map(
-                chain, [(m, c) for m in methods for c in CLASSIFIERS]):
+                chain, [(m, c) for m in methods for c in classifiers]):
             out['rules'][name][c], out['stats'][name][c] = picks, stats
             out['metrics'][name][c] = values
     for name, k in [('ALL', d)]+([('Altman5', len(altman))] if altman else []):
-        out['metrics'][name] = {c: {k: get(OUTER, c, name, k).result()} for c in CLASSIFIERS}
+        out['metrics'][name] = {c: {k: get(OUTER, c, name, k).result()} for c in classifiers}
     if 'ND' in methods:
         out['metrics']['Random'] = {}
-        for c in CLASSIFIERS:
+        for c in classifiers:
             k = out['rules']['ND'][c]['NIT02']['k']
             runs = [get(OUTER, c, f'Random{i}', k) for i in range(5)]
             out['metrics']['Random'][c] = {k: np.mean([t.result() for t in runs], axis=0).tolist()}

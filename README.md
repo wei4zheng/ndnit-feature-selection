@@ -93,6 +93,23 @@ an interrupted run continues where it stopped.
 
 Then `python summarize.py --results results` and `python figures.py --results results`.
 
+**Supplementary analyses.** These write to `supplement_results/`, which holds the results used in the
+paper.
+
+| Command | Used in |
+|---|---|
+| `python simulate_ranked.py --order estimated` and `--order fixed` | Section 5.3 and Table A2, rankings estimated from each simulated data set and models refitted on the chosen columns |
+| `python level_bounds.py` | Section 5.2, lower and upper bounds of Theorem 6 and the exact level under the normal model |
+| `python supplement.py temporal --seeds 20261216 20261217 ... 20261225` | Section 7.1, strict split in time: each year is drawn with the labels known by then, and indicators that are constant or more than 30% missing are dropped by looking at 2013–2014 only; ten draws |
+| `python supplement.py temporal --sample paper --columns train` | Section 7.1, sample of Table 5 with indicators dropped by looking at the training years only |
+| `python supplement.py forest --task S --methods ND`, the same for the other six tasks | Section 7.7, random forest refitted without columns that are constant on the training part |
+| `python supplement.py audit` | Sections 6.1 and 7.7, links between healthy and later bankrupt records of S, and ties in recall at 10% |
+
+`reproduction_paper_all_keep_constant.json` is the run `temporal --sample paper --columns all --keep-constant`,
+renamed; it reproduces Table 5 exactly. Folds 0 to 6 of S in `supplement_results/forest/` were also
+run with the random-forest ranking (`--methods ND RF`); the paper uses `ND` only. The Slovak data are
+needed for `temporal`, `audit` and the forest run on S.
+
 **Time.** On an Intel Core Ultra 7 265F with an NVIDIA RTX 5060 Ti and 16 processes, one outer fold with
 all nine rankings took 3 to 4 minutes for P1 and T1; P2 to P4 have more firms and take longer. Most of
 this time is spent on fitting the classifiers. The proposed ranking alone, for the largest training set
@@ -114,6 +131,9 @@ run.py                   experiment for one task
 temporal.py              test on later years (task S)
 simulate.py              simulation of Step 2 with a known loss
 simulate_margin.py       single test at the margin: simulation and normal model
+simulate_ranked.py       simulation with estimated rankings and refitted models
+level_bounds.py          bounds of Theorem 6 and exact level under the normal model
+supplement.py            strict split in time, random forest without constant columns, audit
 summarize.py             tables and all other numbers of the paper
 figures.py               data figures of the paper
 ndnit/data.py            loading, 0/1 columns for missing values, nested cross-validation
@@ -124,6 +144,7 @@ ndnit/models.py          preprocessing, classifiers, performance measures
 ndnit/experiment.py      one outer fold
 tests/                   unit tests, including a direct version of the ranking
 paper_results/           results of every outer fold behind the paper
+supplement_results/      results of the supplementary analyses
 ```
 
 Names of the rankings in the code: `ND` proposed, `FARNRS` neighborhood dependency only, `CI`
