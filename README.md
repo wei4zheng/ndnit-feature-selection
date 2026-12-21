@@ -32,7 +32,7 @@ between the kept columns and all columns.
 | P1 (Poland, 1 year before) | 0.8904 | 0.9324 | 0.9266 | −0.0120 | 15 of 73 |
 
 T1 and P1 to P5 were used while the method was developed. S is the independent check: its sample and
-requirements were written down before any model was fitted to it. Three of its four requirements were met (difference in AUC, number of columns, test on later years). The fourth, a gain in AUC from the columns for missing values, was not: on these data the columns made no difference (Table 4 in `paper_results/tables.md`).
+requirements were written down before any model was fitted to it. Three of its four requirements were met (difference in AUC, number of columns, test on later years). The fourth, a gain in AUC from the missing-value indicators, was not: on these data the columns made no difference (Table 4 in `paper_results/tables.md`).
 
 All tables: [paper_results/tables.md](paper_results/tables.md).
 
@@ -83,7 +83,7 @@ an interrupted run continues where it stopped.
 | `python run.py --task T1` | all tables (T1 has no missing values, so Step 0 adds nothing) |
 | `python run.py --task P1 --flags add`, the same for P2 to P5 and S | Tables 6, 7, 9, 10, 12; Figures 6, 12 to 16 |
 | `python run.py --task P1`, the same for P2 to P5; for S with `--methods ND` | Tables 6 (original indicators), 8, 11; Figures 12, 13, 15 |
-| `python run.py --task P1 --flags only`, the same for P2 to P5 and S | Section 7.3, columns for missing values alone |
+| `python run.py --task P1 --flags only`, the same for P2 to P5 and S | Section 7.3, missing-value indicators alone |
 | `python run.py --task S --flags add --out-of-time --methods ND`, then `python temporal.py --results results` | Table 5, later years |
 | `python simulate.py --out results` | Table 1; Figures 8 and 9 (one to two hours) |
 | `python simulate_margin.py --out results` | Section 5.2, single test at the margin compared with the normal model (five minutes, after `simulate.py`) |
@@ -99,12 +99,15 @@ paper.
 | Command | Used in |
 |---|---|
 | `python simulate_ranked.py --order estimated` and `--order fixed` | Section 5.3 and Table A2, rankings estimated from each simulated data set and models refitted on the chosen columns |
-| `python level_bounds.py` | Section 5.2, lower and upper bounds of Theorem 6 and the exact level under the normal model |
+| `python level_bounds.py` | Section 5.2, lower and upper bounds of Theorem 7 and the exact level under the normal model |
 | `python supplement.py temporal --seeds 20261216 20261217 ... 20261225` | Section 7.1, strict split in time: each year is drawn with the labels known by then, and indicators that are constant or more than 30% missing are dropped by looking at 2013–2014 only; ten draws |
 | `python supplement.py temporal --sample paper --columns train` | Section 7.1, sample of Table 5 with indicators dropped by looking at the training years only |
 | `python supplement.py forest --task S --methods ND`, the same for the other six tasks | Section 7.7, random forest refitted without columns that are constant on the training part |
 | `python supplement.py audit` | Sections 6.1 and 7.7, links between healthy and later bankrupt records of S, and ties in recall at 10% |
-| `python checks_simulation.py` | Sections 4.2 and 5.3 and Table A3: levels and bounds of Theorem 6, single tests and errors at three thresholds with estimated rankings (seconds, from the stored results of the two simulations) |
+| `python checks_simulation.py` | Sections 4.2 and 5.3 and Table A3: levels and bounds of Theorem 7, single tests and errors at three thresholds with estimated rankings (seconds, from the stored results of the two simulations) |
+| `python checks_outer.py` | Sections 6.5 and 7.6: outer lower bounds of Tables 6, 10 and 12 with c = 1/9 and with c = 1/4, and the level of the outer test for average correlations of 0.10, 0.15 and 0.20 (seconds, from the stored folds) |
+| `python diagnostics/shadow.py` | Section 7.7: share of firms without other neighbors along the rankings, and ranks of randomly permuted copies of the columns (about 20 minutes on the GPU) |
+| `python diagnostics/shape_check.py` | Section 7.7: small simulation with skewed and noise columns (seconds) |
 | `python checks_folds.py` | Sections 6.1, 7.1, 7.5, 7.6 and 7.7, from the stored folds: stricter critical value, the first 30 or 50 columns in every fold, intervals between rankings, links in the strict split in time, numbers of columns in use |
 
 To rebuild the Slovak record links, `checks_folds.py` needs the 32 original CSV files in
@@ -119,7 +122,7 @@ needed for `temporal`, `audit` and the forest run on S.
 **Time.** On an Intel Core Ultra 7 265F with an NVIDIA RTX 5060 Ti and 16 processes, one outer fold with
 all nine rankings took 3 to 4 minutes for P1 and T1; P2 to P4 have more firms and take longer. Most of
 this time is spent on fitting the classifiers. The proposed ranking alone, for the largest training set
-without columns for missing values (9374 firms, 63 columns), took 37 s on one processor core and 0.9 s
+without missing-value indicators (9374 firms, 63 columns), took 37 s on one processor core and 0.9 s
 with the card.
 
 **Agreement with the paper.** The stored folds were written by the working version of this code. The
@@ -138,13 +141,15 @@ temporal.py              test on later years (task S)
 simulate.py              simulation of Step 2 with a known loss
 simulate_margin.py       single test at the margin: simulation and normal model
 simulate_ranked.py       simulation with estimated rankings and refitted models
-level_bounds.py          bounds of Theorem 6 and exact level under the normal model
+level_bounds.py          bounds of Theorem 7 and exact level under the normal model
 supplement.py            strict split in time, random forest without constant columns, audit
-checks_simulation.py     single tests, thresholds and Theorem 6 from the stored simulations
+checks_simulation.py     single tests, thresholds and Theorem 7 from the stored simulations
 checks_folds.py          further numbers of Sections 6 and 7 from the stored folds
+checks_outer.py          outer bounds with c = 1/9 and c = 1/4 from the stored folds
+diagnostics/             ranking diagnostics: permuted copies, firms without other neighbors, skewed columns
 summarize.py             tables and all other numbers of the paper
 figures.py               data figures of the paper
-ndnit/data.py            loading, 0/1 columns for missing values, nested cross-validation
+ndnit/data.py            loading, 0/1 missing-value indicators, nested cross-validation
 ndnit/ranking.py         proposed ranking and eight others
 ndnit/cuda.py            neighborhood counts on an NVIDIA card
 ndnit/noninferiority.py  corrected lower bound and rules for the number of columns

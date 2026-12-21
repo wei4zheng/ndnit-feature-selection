@@ -187,7 +187,7 @@ def main():
                     k = np.array([r[name] for r, *_ in got])
                     row['rules'][name] = dict(
                         shortened=float(np.mean(k <= K0)),          # 20 columns or fewer
-                        error=float(np.mean([loss[i] >= DELTA-TOL for i in k])),    # Theorem 4
+                        error=float(np.mean([loss[i] >= DELTA-TOL for i in k])),    # Proposition 5
                         counts={i: int((k == i).sum()) for i in SIZES},
                         mean_loss=float(np.mean([loss[i] for i in k])),
                         median=float(np.median(k)), mean_kept=float(np.mean(k)))

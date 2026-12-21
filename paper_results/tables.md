@@ -73,7 +73,7 @@
 | P1 (Poland) | 0.520 | 0.663 | 0.652 | 0.613 | 0.716 | 0.711 |
 
 
-**Table 8. Results without columns for missing values**
+**Table 8. Results without missing-value indicators**
 
 | Task | AUC, all | AUC, kept | Difference | LB | Median kept (quartiles) |
 |---|---|---|---|---|---|
@@ -175,7 +175,7 @@
 | P1 (Poland) | +0.0497 | 5.5e-08 | +0.1124 | 1.7e-10 |
 
 
-**Section 7.3. Columns for missing values**
+**Section 7.3. Missing-value indicators**
 
 | Task | All minus original | LB | Kept minus original | LB | AUC of these columns alone |
 |---|---|---|---|---|---|
@@ -200,7 +200,7 @@
 | P1 (Poland) | 0.69 | 0.79 | 0.82 | 0.54 |
 
 
-**Section 7.7. Sensitivity on P1 without columns for missing values**
+**Section 7.7. Sensitivity on P1 without missing-value indicators**
 
 | Setting | Median number | LB |
 |---|---|---|

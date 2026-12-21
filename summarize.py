@@ -82,7 +82,7 @@ def stability(Z):
 
 
 def task_summary(folds, original):
-    """original: folds without columns for missing values."""
+    """original: folds without missing-value indicators."""
     cols = folds[0]['config']['columns']
     K, N = sizes(folds, 'ND')
     V, A, O = values(folds, 'ND', K), values(folds, 'ALL'), values(original, 'ALL')
@@ -211,7 +211,7 @@ def main():
                    'Recall, original', 'Recall, all', 'Recall, kept'],
                   [[TITLE[k]]+[num(v[n][i], 3) for i in (1, 2) for n in ('original', 'all', 'kept')]
                    for k, v in F.items()]),
-            table('Table 8. Results without columns for missing values',
+            table('Table 8. Results without missing-value indicators',
                   ['Task', 'AUC, all', 'AUC, kept', 'Difference', 'LB', 'Median kept (quartiles)'],
                   [[TITLE[k], num(v['all'][0]), num(v['kept'][0]), sign(v['diff']),
                     sign(v['lower']), kept(v)] for k, v in G.items()]),
@@ -234,7 +234,7 @@ def main():
                       [[TITLE[k]]+[f(v[n][x]) if n in v else '–' for n in ('Random', 'Altman5')
                                    for x, f in (('diff', sign), ('p_holm', '{:.1e}'.format))]
                        for k in TASKS for v in [F[k]['references']]]))
-    text.append(table('Section 7.3. Columns for missing values',
+    text.append(table('Section 7.3. Missing-value indicators',
                       ['Task', 'All minus original', 'LB', 'Kept minus original', 'LB',
                        'AUC of these columns alone'],
                       [[TITLE[k], sign(F[k]['gain']['diff']), sign(F[k]['gain']['lower']),
@@ -244,7 +244,7 @@ def main():
     text.append(table('Section 7.7. Stability index of the kept columns', ['Task']+list(CLF.values()),
                       [[TITLE[k]]+['–' if x is None else num(x, 2) for x in F[k]['stability']]
                        for k in TASKS]))
-    text.append(table('Section 7.7. Sensitivity on P1 without columns for missing values',
+    text.append(table('Section 7.7. Sensitivity on P1 without missing-value indicators',
                       ['Setting', 'Median number', 'LB'],
                       [[n, f"{v['median']:g}", sign(v['lower'])]
                        for n, v in S['sensitivity'].items()]))

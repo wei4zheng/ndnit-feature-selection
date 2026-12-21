@@ -92,12 +92,15 @@ python figures.py          # 生成图 6、8、9 和图 12 至图 16（图 13 �
 | 命令 | 用在哪里 |
 |---|---|
 | `python simulate_ranked.py --order estimated` 和 `--order fixed` | 5.3 节和表 A2：每个模拟数据集各自估计排序，并在选出的列上重新训练模型 |
-| `python level_bounds.py` | 5.2 节：定理 6 的上下界，以及正态模型下的精确检验水平 |
+| `python level_bounds.py` | 5.2 节：定理 7 的上下界，以及正态模型下的精确检验水平 |
 | `python supplement.py temporal --seeds 20261216 20261217 ... 20261225` | 7.1 节，严格按时间划分：每一年只用当时已知的标签抽样，常数指标和缺失超过 30% 的指标只看 2013—2014 年来剔除；抽十次 |
 | `python supplement.py temporal --sample paper --columns train` | 7.1 节：表 5 的样本，指标只看训练年份来剔除 |
 | `python supplement.py forest --task S --methods ND`，其余六项任务相同 | 7.7 节：去掉训练部分里为常数的列后重跑随机森林 |
 | `python supplement.py audit` | 6.1 节和 7.7 节：S 中健康记录与后来破产记录的关联核查，以及前 10% 召回率的并列情况 |
-| `python checks_simulation.py` | 4.2 节、5.3 节和表 A3：定理 6 的检验水平与上下界，估计排序下的单次检验通过率和三档阈值的误选率（几秒钟，用两项模拟已存的结果） |
+| `python checks_simulation.py` | 4.2 节、5.3 节和表 A3：定理 7 的检验水平与上下界，估计排序下的单次检验通过率和三档阈值的误选率（几秒钟，用两项模拟已存的结果） |
+| `python checks_outer.py` | 6.5 节和 7.6 节：表 6、表 10、表 12 的外层下界在 c = 1/9 和 c = 1/4 下的值，以及平均相关为 0.10、0.15、0.20 时外层检验的水平（几秒钟，用已存的逐折结果） |
+| `python diagnostics/shadow.py` | 7.7 节：排序过程中没有其他邻居的企业所占比例，以及随机打乱的影子列的排位（显卡上约 20 分钟） |
+| `python diagnostics/shape_check.py` | 7.7 节：偏态列和噪声列的小模拟（几秒钟） |
 | `python checks_folds.py` | 6.1、7.1、7.5、7.6、7.7 节，用已存的逐折结果：更严的临界值、每折固定取前 30 列和前 50 列、排序之间的区间、严格时间划分的记录连接、实际在用的列数 |
 
 运行 `checks_folds.py` 时，程序要重新链接斯洛伐克企业的记录。请从 Mendeley Data
@@ -127,10 +130,12 @@ temporal.py              跨年检验（任务 S）
 simulate.py              真实损失已知的模拟实验，检验第 2 步
 simulate_margin.py       界限处的单次检验：模拟结果与正态模型对比
 simulate_ranked.py       估计排序并重新训练模型的模拟实验
-level_bounds.py          定理 6 的上下界和正态模型下的精确水平
+level_bounds.py          定理 7 的上下界和正态模型下的精确水平
 supplement.py            严格时间划分、去掉常数列重跑随机森林、数据核查
-checks_simulation.py     从已存的模拟结果算单次检验、三档阈值和定理 6 的数
+checks_simulation.py     从已存的模拟结果算单次检验、三档阈值和定理 7 的数
 checks_folds.py          从已存的逐折结果算第 6、7 节的其余数字
+checks_outer.py          从已存的逐折结果算 c = 1/9 和 c = 1/4 下的外层下界
+diagnostics/             排序诊断：影子列、没有其他邻居的企业、偏态列
 summarize.py             论文的表格和其他数字
 figures.py               论文的数据图
 ndnit/data.py            读数据、加标记列、嵌套交叉验证的划分

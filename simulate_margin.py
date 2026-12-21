@@ -1,4 +1,4 @@
-"""Why the share of passed tests at the margin differs from the normal model of Theorem 5.
+"""Why the share of passed tests at the margin differs from the normal model of Theorem 6.
 
     python simulate_margin.py          about five minutes on 5 processes, after simulate.py
 

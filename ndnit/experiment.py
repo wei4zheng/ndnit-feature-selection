@@ -53,7 +53,7 @@ def varying_job(f):
 # --- main process ----------------------------------------------------------------------------
 
 def flags_fold(f, d, cpu):
-    """All columns for missing values, without the indicators and without a selection."""
+    """All missing-value indicators, without the financial indicators and without a selection."""
     tasks = {c: cpu.submit(fit_job, f, OUTER, c, tuple(range(d))) for c in CLASSIFIERS}
     return dict(fold=f, metrics={'Flags': {c: {d: t.result()} for c, t in tasks.items()}})
 

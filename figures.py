@@ -154,7 +154,7 @@ def figure12(S, root):
     """Mean AUC of the original indicators, all columns and the kept columns."""
     F, y = S['final'], np.arange(7)[::-1]
     series = [('All original indicators', 'original', 's', ORANGE, 0),
-              ('All indicators and columns for missing values', 'all', 'D', GREEN, -.17),
+              ('All indicators and missing-value indicators', 'all', 'D', GREEN, -.17),
               ('Columns kept by the proposed method', 'kept', 'o', BLUE, .17)]
     fig, ax = plt.subplots(figsize=(7.09, 3.2), layout='constrained')
     grid(ax, 'x')
@@ -178,7 +178,7 @@ def figure12(S, root):
 
 
 def figure13(S, root):
-    """Bankruptcy among firms with missing X27, and the gain from the columns for missing values."""
+    """Bankruptcy among firms with missing X27, and the gain from the missing-value indicators."""
     share = []
     for k in POLAND:
         cfg = FILES[k]
@@ -220,7 +220,7 @@ def figure13(S, root):
             ax.text(g+.004, y[j], f'{g:.3f}', va='center', fontsize=7.5)
     fig.text(.004, .895, '(a)', weight='bold', fontsize=8.5)
     fig.text(.362, .895, '(b)', weight='bold', fontsize=8.5)
-    fig.text(.705, .035, 'Gain in AUC from the columns for missing values', ha='center')
+    fig.text(.705, .035, 'Gain in AUC from the missing-value indicators', ha='center')
     return fig
 
 
@@ -256,7 +256,7 @@ def figure15(S, root):
     fig, axes = plt.subplots(1, 2, figsize=(7.09, 2.9), layout='constrained', sharey=True,
                              sharex=True)
     for ax, v, title in zip(axes, ('final', 'ablation'), (
-            '(a) With columns for missing values', '(b) Without columns for missing values')):
+            '(a) With missing-value indicators', '(b) Without missing-value indicators')):
         grid(ax, 'x')
         ax.axvspan(-.03, -.02, color=SHADE, lw=0, zorder=0)
         ax.axvline(-.02, color=ORANGE, **DASH)

@@ -23,7 +23,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     p.add_argument('--task', required=True, choices=TASKS)
     p.add_argument('--flags', default='none', choices=('none', 'add', 'only'),
-                   help='columns for missing values: none (round 1), add (final version),\n'
+                   help='missing-value indicators: none (round 1), add (final version),\n'
                         'only (these columns alone, no selection)')
     p.add_argument('--methods', nargs='+', default=METHODS, choices=METHODS)
     p.add_argument('--radius', type=float, default=.15, help='neighborhood radius')

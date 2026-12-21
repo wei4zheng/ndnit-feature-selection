@@ -1,4 +1,4 @@
-"""Compute simulation rates and Theorem 6 levels. Run python checks_simulation.py from the repository root."""
+"""Compute simulation rates and Theorem 7 levels (the result key 'theorem6' is kept for compatibility). Run python checks_simulation.py from the repository root."""
 
 import json
 import math
