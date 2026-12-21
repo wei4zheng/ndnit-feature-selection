@@ -107,7 +107,7 @@ paper.
 | `python checks_simulation.py` | Sections 4.2 and 5.3 and Table A3: levels and bounds of Theorem 7, single tests and errors at three thresholds with estimated rankings (seconds, from the stored results of the two simulations) |
 | `python checks_outer.py` | Sections 6.5 and 7.6: outer lower bounds of Tables 6, 10 and 12 with c = 1/9 and with c = 1/4, and the level of the outer test for average correlations of 0.10, 0.15 and 0.20 (seconds, from the stored folds) |
 | `python diagnostics/shadow.py` | Section 7.7: share of firms without other neighbors along the rankings, and ranks of randomly permuted copies of the columns (about 20 minutes on the GPU) |
-| `python diagnostics/shape_check.py` | Section 7.7: small simulation with skewed and noise columns (seconds) |
+| `python diagnostics/shape_check.py` | Section 7.7: small simulation with skewed columns that carry their own information, noise columns, and the earlier design with redundant skewed columns for comparison (seconds) |
 | `python checks_folds.py` | Sections 6.1, 7.1, 7.5, 7.6 and 7.7, from the stored folds: stricter critical value, the first 30 or 50 columns in every fold, intervals between rankings, links in the strict split in time, numbers of columns in use |
 
 To rebuild the Slovak record links, `checks_folds.py` needs the 32 original CSV files in
