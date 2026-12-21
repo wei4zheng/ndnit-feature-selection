@@ -7,6 +7,7 @@ Writes tables.md (Tables 1 and 4-12 and other numbers of Sections 5 and 7) and s
 """
 import argparse
 import json
+from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 import numpy as np
 from scipy.stats import t
@@ -124,6 +125,25 @@ def num(x, digits=4):
     return f'{x:.{digits}f}'
 
 
+def percent(x, digits=1):
+    if not isinstance(x, Decimal):
+        x = Decimal(repr(x))
+    return f'{(100*x).quantize(Decimal(1).scaleb(-digits), rounding=ROUND_HALF_UP)}%'
+
+
+def simulation_percent(v, name, field):
+    rule = v['rules'][name]
+    counts = rule.get('counts')
+    if not counts or (field == 'error' and 'loss' not in v):
+        return percent(rule[field])
+    if field == 'shortened':
+        count = sum(c for k, c in counts.items() if int(k) <= 20)
+    else:
+        # Use the same loss threshold and tolerance as simulate.py.
+        count = sum(c for k, c in counts.items() if v['loss'][k] >= .02-5e-4)
+    return percent(Decimal(count)/v.get('reps', sum(counts.values())))
+
+
 def sign(x):
     return '0.0000' if abs(x) < 5e-5 else f'{x:+.4f}'.replace('-', '−')
 
@@ -163,9 +183,9 @@ def main():
     text = [table('Table 1. Simulation: share of data sets with 20 or fewer of 60 columns',
                   ['Firms', 'Bankrupt', 'True loss']+list(SIMULATED.values())
                   + ['Error of the proposed rule', 'Fold correlation'],
-                  [[str(v['n']), f"{v['share']:.0%}", str(v['target'] or 'none')]
-                   + [f"{100*v['rules'][n]['shortened']:.1f}%" for n in SIMULATED]
-                   + [f"{100*v['rules']['proposed']['error']:.1f}%",
+                  [[str(v['n']), percent(v['share'], 0), str(v['target'] or 'none')]
+                   + [simulation_percent(v, n, 'shortened') for n in SIMULATED]
+                   + [simulation_percent(v, 'proposed', 'error'),
                       num(v['correlation']['mean'], 2)] for v in simulation]),
             table('Table 4. Requirements for the independent data S',
                   ['Requirement', 'Limit', 'Result'],
