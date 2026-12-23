@@ -1,0 +1,4 @@
+SHA-256 of plan_zh.md, the plan of simulate_pipeline.py, written before the run
+DB0CF122E3E742D66F011A8B0A4914CD795266BA82418691277BEB0C16ABF0B3  2026-12-22 10:11:01  as first written
+CE841485B7453E775B9E8AF4D5CAAA183C763DC9C6DD95891A3BE1C814AE6207  2026-12-22 10:24:55  with the adjustment made before the run (this file)
+The calibration started at 10:24:56 and the 1000 data sets at 10:50:32 on the same day.

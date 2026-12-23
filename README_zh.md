@@ -92,6 +92,7 @@ python figures.py          # 生成图 6、8、9 和图 12 至图 16（图 13 �
 | 命令 | 用在哪里 |
 |---|---|
 | `python simulate_ranked.py --order estimated` 和 `--order fixed` | 5.3 节和表 A2：每个模拟数据集各自估计排序，并在选出的列上重新训练模型 |
+| `python simulate_pipeline.py --stage calibrate --workers 18`，然后 `--stage run`、`--stage summarize` | 5.3 节最后一个设定：完整流程，每个内层训练部分都按式 (5) 排序，分类器是主实验的随机森林；2000 家企业、破产比例 10%，保留 10 列的损失定在界值上，1000 份数据（18 个进程约三小时；`--quick` 跑一个小规模版本）。运行前写下的方案是 `supplement_results/pipeline/plan_zh.md`，旁边有它的校验值 |
 | `python level_bounds.py` | 5.2 节：定理 7 的上下界，以及正态模型下的精确检验水平 |
 | `python supplement.py temporal --seeds 20261216 20261217 ... 20261225` | 7.1 节，严格按时间划分：每一年只用当时已知的标签抽样，常数指标和缺失超过 30% 的指标只看 2013—2014 年来剔除；抽十次 |
 | `python supplement.py temporal --sample paper --columns train` | 7.1 节：表 5 的样本，指标只看训练年份来剔除 |
@@ -130,6 +131,7 @@ temporal.py              跨年检验（任务 S）
 simulate.py              真实损失已知的模拟实验，检验第 2 步
 simulate_margin.py       界限处的单次检验：模拟结果与正态模型对比
 simulate_ranked.py       估计排序并重新训练模型的模拟实验
+simulate_pipeline.py     完整流程的模拟实验：本文的排序加随机森林
 level_bounds.py          定理 7 的上下界和正态模型下的精确水平
 supplement.py            严格时间划分、去掉常数列重跑随机森林、数据核查
 checks_simulation.py     从已存的模拟结果算单次检验、三档阈值和定理 7 的数

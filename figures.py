@@ -19,9 +19,9 @@ from ndnit.data import DATA, TASKS as FILES
 from ndnit.noninferiority import GRID
 from summarize import CLF, DEVELOPMENT, RANKINGS, ROOT, SIMULATED, TASKS, TITLE, read
 
-INK, GRAY, LIGHT, LINK, SHADE = '#191919', '#666666', '#e2e2e2', '#cfcfcf', '#fdede4'
-BLUE, ORANGE, GREEN, PURPLE = '#257de0', '#e86220', '#00967a', '#7a5bb5'
-DASH = dict(ls=(0, (6, 4)), lw=1.1)
+INK, LIGHT, LINK, SHADE = '#000000', '#E6E6E6', '#C8C8C8', '#FDF0E7'
+BLUE, ORANGE, DARK, MID = '#2E6FB7', '#D4601C', '#555555', '#8C8C8C'
+DASH = dict(ls=(0, (5, 3)), lw=.8)
 POLAND = DEVELOPMENT[1:]
 NAMES = {
     'Attr2': 'Total liabilities / total assets', 'Attr3': 'Working capital / total assets',
@@ -38,15 +38,22 @@ NAMES = {
     'Attr41': 'Total liabilities / monthly operating cash profit',
     'Attr44': '365 × receivables / sales', 'Attr51': 'Short-term liabilities / total assets',
     'Attr56': '(Sales − cost of products sold) / sales'}
+# the typeface of the paper; the first of these that is installed is used
+_INSTALLED = {f.name for f in matplotlib.font_manager.fontManager.ttflist}
+SERIF = next((f for f in ('Palatino Linotype', 'Palatino', 'TeX Gyre Pagella')
+              if f in _INSTALLED), 'DejaVu Serif')
 plt.rcParams.update({
-    'font.family': ['Arial', 'DejaVu Sans'], 'font.size': 8, 'axes.edgecolor': '#b5b5b5',
-    'axes.labelcolor': INK, 'text.color': INK, 'xtick.color': GRAY, 'ytick.color': GRAY,
-    'axes.spines.right': False, 'axes.spines.top': False, 'axes.linewidth': .7,
-    'xtick.major.width': .7, 'ytick.major.width': .7, 'axes.axisbelow': True, 'pdf.fonttype': 42})
+    'font.family': SERIF,
+    'mathtext.fontset': 'custom', 'mathtext.rm': SERIF,
+    'mathtext.it': SERIF + ':italic', 'mathtext.bf': SERIF + ':bold',
+    'font.size': 8.5, 'axes.edgecolor': INK, 'axes.labelcolor': INK, 'text.color': INK,
+    'xtick.color': INK, 'ytick.color': INK, 'axes.spines.right': False, 'axes.spines.top': False,
+    'axes.linewidth': .6, 'xtick.major.width': .6, 'ytick.major.width': .6,
+    'axes.axisbelow': True, 'lines.markeredgewidth': .6, 'pdf.fonttype': 42})
 
 
 def grid(ax, axis):
-    ax.grid(axis=axis, color=LIGHT, lw=.7)
+    ax.grid(axis=axis, color=LIGHT, lw=.5)
 
 
 def figure6(S, root):
@@ -57,22 +64,32 @@ def figure6(S, root):
     mean, low = [[stats[str(k)][n] for k in ks] for n in ('diff', 'lower')]
     fig, ax = plt.subplots(figsize=(7.09, 2.5), layout='constrained')
     grid(ax, 'y')
-    ax.axhline(-.02, color=GRAY, **DASH)
-    ax.text(-.2, -.0215, 'margin −0.02', va='top', color=GRAY)
+    ax.axhline(-.02, color=INK, **DASH)
+    ax.text(-.2, -.0215, 'margin −0.02', va='top', color=INK)
     ax.axhspan(min(low)-.006, -.02, color=SHADE, lw=0, zorder=0)
     ax.set_ylim(min(low)-.006, max(mean)+.006)
-    ax.plot(mean, '-o', color=BLUE, lw=1.6, ms=6, mec='white', label='Mean difference in AUC')
-    ax.plot(low, '-s', color=ORANGE, lw=1.6, ms=5.5, mec='white', label='One-sided 95% lower bound')
-    line = dict(arrowstyle='-', color=GRAY, lw=.8)
+    stop = next((i for i, v in enumerate(low) if v <= -.02), None)
+    x = np.arange(len(ks))
+    end = len(x) if stop is None else stop+1
+    for values, marker, color, size, name in (
+            (mean, 'o', BLUE, 6, 'Mean difference in AUC'),
+            (low, 's', ORANGE, 5.5, 'One-sided 95% lower bound')):
+        ax.plot(x[end-1:], values[end-1:], ':'+marker, color=color, alpha=.35,
+                lw=1.3, ms=.85*size, mec='white', mew=.6)
+        ax.plot(x[:end], values[:end], '-'+marker, color=color, lw=1.3,
+                ms=.85*size, mec='white', mew=.6, label=name)
+    if stop is not None:
+        ax.text((stop+len(x)-1)/2+.5, -.009, 'not tested: values after the first failure',
+                ha='center', color=INK)
+    line = dict(arrowstyle='-', color=DARK, lw=.6)
     if chosen in ks:
         i = ks.index(chosen)
         ax.annotate(f'kept: k* = {chosen}', (i, low[i]), (i+.02, min(low)*.66), ha='center',
                     arrowprops=line)
-    stop = next((i for i, v in enumerate(low) if v <= -.02), None)
     if stop is not None:
         ax.annotate('first failure: stop', (stop, low[stop]), (stop+.25, min(low)*.93),
                     ha='center', arrowprops=line)
-    ax.set_xticks(range(len(ks)), ks)
+    ax.set_xticks(x, ks)
     ax.set(xlabel='Number of ranked columns kept, k', ylabel='AUC minus AUC with all columns')
     ax.legend(frameon=False, loc='lower left')
     return fig
@@ -90,63 +107,74 @@ def figure8(S, root):
     rho = np.linspace(0, .5, 200)
     fig, (ax, bx) = plt.subplots(1, 2, figsize=(7.09, 2.6), layout='constrained')
     grid(ax, 'y')
-    ax.axhline(.05, color=GRAY, ls=(0, (6, 4)), lw=1)
-    ax.plot([.2, .2], [0, size(.2, 0)], color=GRAY, ls=':', lw=1)
-    for rule, c, color, marker, name in (('proposed', .25, BLUE, 'o', 'Corrected, c = 1/4'),
-                                         ('uncorrected', 0, ORANGE, 's', 'Uncorrected, c = 0')):
-        ax.plot(rho, size(rho, c), color=color, lw=1.8, label=name)
-        points = [(v['correlation']['mean'], v['single'][rule]['20'])
-                  for v in simulation(root) if v['target'] == .02]
-        ax.scatter(*zip(*points), marker=marker, s=34, color=color, ec='white', lw=.8, zorder=4,
-                   label='Simulation, '+name.split(',')[0].lower())
+    ax.plot(rho, size(rho, .25), color=BLUE, lw=1.3, label='Corrected, c = 1/4')
+    ax.plot(rho, size(rho, 0), color=ORANGE, lw=1.3, label='Uncorrected, c = 0')
+    ax.axhline(.05, color=INK, **DASH)
+    ax.plot([.2, .2], [0, size(.2, 0)], color=DARK, ls=':', lw=.8)
+    points = [v for v in simulation(root) if v['target'] == .02]
+    for i, v in enumerate(points):
+        c = v['correlation']['mean']
+        for rule, color, marker, area, name in (
+                ('proposed', BLUE, 'o', 34, 'Simulation, corrected'),
+                ('uncorrected', ORANGE, 's', 32, 'Simulation, uncorrected')):
+            prob = v['single'][rule]['20']
+            error = 1.96*math.sqrt(prob*(1-prob)/v['reps'])
+            ax.errorbar(c, prob, error, color=color, lw=1, capsize=2, zorder=3)
+            ax.scatter(c, prob, marker=marker, s=.75*area, color=color, ec='white',
+                       lw=.6, zorder=4, label=name if i == 0 else None)
     ax.set(xlim=(0, .5), ylim=(0, .36), xlabel='Correlation between folds',
            ylabel='Probability of passing at the margin')
     ax.set_yticks([0, .05, .1, .2, .3], ['0', '5%', '10%', '20%', '30%'])
-    ax.legend(frameon=False, loc='upper left', fontsize=7.5)
-    ax.set_title('(a)', fontsize=8.5, loc='left', weight='bold')
+    ax.legend(frameon=False, loc='upper left', fontsize=8)
+    ax.set_title('(a)', fontsize=8.5, loc='left')
     grid(bx, 'y')
     mean = np.linspace(-.02, .02, 100)
     limit = (.02+mean)/(student.ppf(.95, 9)*math.sqrt(.35))
-    bx.fill_between(mean, 0, limit, color='#e7f0fc', lw=0)
-    bx.plot(mean, limit, color=BLUE, lw=1.8)
-    bx.scatter([0], [.0184], color=BLUE, s=34, ec='white', lw=.8, zorder=4)
-    bx.annotate('mean 0: accepted if s is below 0.0184', (0, .0184), (-.0185, .0295),
-                arrowprops=dict(arrowstyle='-', color=GRAY, lw=.8))
-    bx.text(.008, .0085, 'accepted', color=BLUE, ha='center')
-    bx.text(-.011, .0185, 'rejected', color=ORANGE, ha='center')
+    bx.fill_between(mean, 0, limit, color='#EEF4FB', lw=0)
+    bx.plot(mean, limit, color=BLUE, lw=1.3)
+    bx.scatter([0], [.0184], color=BLUE, s=.75*34, ec='white', lw=.6, zorder=4)
+    bx.annotate('mean 0: passes if s is below 0.0184', (0, .0184), (-.0185, .0295),
+                arrowprops=dict(arrowstyle='-', color=DARK, lw=.6))
+    bx.text(.008, .0085, 'list passes', color=INK, ha='center')
+    bx.text(-.0115, .0185, 'list fails', color=INK, ha='center')
     bx.set(xlim=(-.02, .02), ylim=(0, .04), xlabel='Mean difference in AUC over the folds',
            ylabel='Standard deviation of the differences, s')
     bx.set_xticks([-.02, -.01, 0, .01, .02], ['−0.02', '−0.01', '0', '0.01', '0.02'])
-    bx.set_title('(b)', fontsize=8.5, loc='left', weight='bold')
+    bx.set_title('(b)', fontsize=8.5, loc='left')
     return fig
 
 
 def figure9(S, root):
-    """How often five rules keep 20 or fewer columns, by the true loss."""
-    style = dict(not_significant=('#8a8f98', 'v'), one_sd=(PURPLE, 'D'), highest=(GREEN, '^'),
+    """How often five rules keep 20 or fewer columns or choose an unacceptable number."""
+    style = dict(not_significant=(DARK, 'v'), one_sd=(DARK, 'D'), highest=(MID, '^'),
                  uncorrected=(ORANGE, 's'), proposed=(BLUE, 'o'))
     data = simulation(root)
     settings = list(dict.fromkeys((v['n'], v['share']) for v in data))
-    fig, axes = plt.subplots(1, len(settings), figsize=(7.09, 2.75), sharey=True,
+    fig, axes = plt.subplots(2, len(settings), figsize=(7.09, 4.6), sharey=True, sharex=True,
                              layout='constrained', squeeze=False)
-    for ax, (n, share) in zip(axes[0], settings):
-        rows = [v for v in data if (v['n'], v['share']) == (n, share) and v['target']]
-        grid(ax, 'y')
-        ax.axvspan(.02, .0415, color=SHADE, lw=0, zorder=0)
-        ax.axvline(.02, color=ORANGE, lw=.8)
-        ax.axhline(.05, color=GRAY, ls=(0, (6, 4)), lw=1)
-        for rule, (color, marker) in style.items():
-            ax.plot([v['target'] for v in rows], [v['rules'][rule]['shortened'] for v in rows],
-                    '-'+marker, color=color, lw=1.5, ms=5, mec='white', mew=.7,
-                    label=SIMULATED[rule])
-        ax.set_title(f'{n} firms, {share:.0%} bankrupt', fontsize=8, loc='left')
-        ax.set(xlim=(.0035, .0415), ylim=(-.02, 1.02))
-        ax.set_xticks([.01, .02, .03, .04], ['0.01', '0.02', '0.03', '0.04'])
-        ax.set_yticks([0, .05, .25, .5, .75, 1], ['0', '5%', '25%', '50%', '75%', '100%'])
-    axes[0][0].set_ylabel('Share of data sets with\n20 or fewer columns kept')
-    fig.supxlabel('True loss in AUC from keeping 20 of 60 columns', fontsize=8)
+    for row, metric in zip(axes, ('shortened', 'error')):
+        for ax, (n, share) in zip(row, settings):
+            rows = [v for v in data if (v['n'], v['share']) == (n, share) and v['target']]
+            x = [v['target'] for v in rows]
+            grid(ax, 'y')
+            ax.axvspan(.02, .0415, color=SHADE, lw=0, zorder=0)
+            ax.axhline(.05, color=INK, **DASH)
+            ax.axvline(.02, color=DARK, lw=.6)
+            for rule, (color, marker) in style.items():
+                ax.plot(x, [v['rules'][rule][metric] for v in rows], marker=marker,
+                        ls=(0, (4, 2)) if rule == 'one_sd' else '-', color=color, lw=1.3,
+                        ms=.85*5, mec='white', mew=.6, label=SIMULATED[rule])
+            if metric == 'shortened':
+                ax.set_title(f'{n} firms, {share:.0%} bankrupt', fontsize=8.5, loc='left')
+            ax.set(xlim=(.0035, .0415), ylim=(-.02, 1.02))
+            ax.set_xticks([.01, .02, .03, .04], ['0.01', '0.02', '0.03', '0.04'])
+            ax.set_yticks([0, .05, .25, .5, .75, 1], ['0', '5%', '25%', '50%', '75%', '100%'])
+        row[0].get_yticklabels()[0].set_va('top')
+    axes[0][0].set_ylabel('(a) 20 or fewer\ncolumns kept')
+    axes[1][0].set_ylabel('(b) Unacceptable\nnumber chosen')
+    fig.supxlabel('True loss in AUC from keeping 20 of 60 columns', fontsize=8.5)
     fig.legend(*axes[0][0].get_legend_handles_labels(), frameon=False, loc='outside upper center',
-               ncol=5, handletextpad=.3, columnspacing=1.1)
+               ncol=5, handletextpad=.3, columnspacing=.55)
     return fig
 
 
@@ -154,19 +182,19 @@ def figure12(S, root):
     """Mean AUC of the original indicators, all columns and the kept columns."""
     F, y = S['final'], np.arange(7)[::-1]
     series = [('All original indicators', 'original', 's', ORANGE, 0),
-              ('All indicators and missing-value indicators', 'all', 'D', GREEN, -.17),
+              ('All indicators and missing-value indicators', 'all', 'D', DARK, -.17),
               ('Columns kept by the proposed method', 'kept', 'o', BLUE, .17)]
     fig, ax = plt.subplots(figsize=(7.09, 3.2), layout='constrained')
     grid(ax, 'x')
-    ax.axhline(5.5, color='#b4bac4', lw=.8)
+    ax.axhline(5.5, color='#8C8C8C', lw=.8)
     for i, k in enumerate(TASKS):
         v = [F[k][key][0] for _, key, *_ in series]
-        ax.plot([min(v), max(v)], [y[i]]*2, color=LINK, lw=1.2, zorder=1)
-        ax.text(.9515, y[i], f"{F[k]['median']:g} of {F[k]['in_use']:g}", va='center', color=GRAY)
+        ax.plot([min(v), max(v)], [y[i]]*2, color=LINK, lw=1.0, zorder=1)
+        ax.text(.9515, y[i], f"{F[k]['median']:g} of {F[k]['in_use']:g}", va='center', color=INK)
     for label, key, marker, color, shift in series:
-        ax.scatter([F[k][key][0] for k in TASKS], y+shift, marker=marker, s=42, color=color,
-                   ec='white', lw=.9, label=label, zorder=3)
-    ax.text(.9515, 6.62, 'Median kept', va='center', color=GRAY)
+        ax.scatter([F[k][key][0] for k in TASKS], y+shift, marker=marker, s=.75*42, color=color,
+                   ec='white', lw=.6, label=label, zorder=3)
+    ax.text(.9515, 6.62, 'Median kept', va='center', color=INK)
     ax.set_yticks(y, [TITLE[k] for k in TASKS])
     ax.tick_params(axis='y', length=0, labelcolor=INK)
     left = min(F[k][key][0] for k in TASKS for _, key, *_ in series)-.012
@@ -192,12 +220,12 @@ def figure13(S, root):
     ax = fig.add_subplot(gs[0])
     grid(ax, 'x')
     for i, (a, b) in enumerate(share):
-        ax.plot([b, a], [y[i]]*2, color=LINK, lw=1.4, zorder=1)
+        ax.plot([b, a], [y[i]]*2, color=LINK, lw=1.0, zorder=1)
         ax.text(a+1.6, y[i], f'{a:.0f}%', va='center')
         ax.text(b-1.4, y[i], f'{b:.0f}%', va='center', ha='right')
-    ax.scatter(share[:, 0], y, marker='^', s=46, color=ORANGE, ec='white', lw=.8, zorder=3,
+    ax.scatter(share[:, 0], y, marker='^', s=.75*46, color=ORANGE, ec='white', lw=.6, zorder=3,
                label='X27 missing')
-    ax.scatter(share[:, 1], y, marker='o', s=38, color=BLUE, ec='white', lw=.8, zorder=3,
+    ax.scatter(share[:, 1], y, marker='o', s=.75*38, color=BLUE, ec='white', lw=.6, zorder=3,
                label='X27 reported')
     ax.set(xlim=(-5, 48), ylim=(-.6, 4.6), xlabel='Share of bankrupt firms (%)',
            xticks=[0, 10, 20, 30, 40])
@@ -212,14 +240,14 @@ def figure13(S, root):
         grid(ax, 'x')
         ax.barh(y, gain, height=.56, color=BLUE)
         ax.set(xlim=(0, .19), ylim=(-.6, 4.6))
-        ax.set_title(name, fontsize=8, loc='left', pad=5)
+        ax.set_title(name, fontsize=8.5, loc='left', pad=5)
         ax.set_xticks([0, .05, .10, .15], ['0', '', '0.1', ''])
         ax.set_yticks(y, POLAND if i == 0 else ['']*5)
         ax.tick_params(axis='y', length=0, labelcolor=INK)
         for j, g in enumerate(gain):
-            ax.text(g+.004, y[j], f'{g:.3f}', va='center', fontsize=7.5)
-    fig.text(.004, .895, '(a)', weight='bold', fontsize=8.5)
-    fig.text(.362, .895, '(b)', weight='bold', fontsize=8.5)
+            ax.text(g+.004, y[j], f'{g:.3f}', va='center', fontsize=8)
+    fig.text(.004, .895, '(a)', fontsize=8.5)
+    fig.text(.362, .895, '(b)', fontsize=8.5)
     fig.text(.705, .035, 'Gain in AUC from the missing-value indicators', ha='center')
     return fig
 
@@ -237,21 +265,22 @@ def figure14(S, root):
         v = S['final'][k]
         grid(ax, 'y')
         ax.axhspan(-.43, -.02, color=SHADE, lw=0, zorder=0)
-        ax.axhline(-.02, color=GRAY, **DASH)
-        ax.plot([v['curve'][str(n)] for n in ks], '-o', color=BLUE, lw=1.6, ms=4.5, mec='white',
-                mew=.8)
-        ax.set_title(TITLE[k], fontsize=8, loc='left')
-        ax.text(9, -.4, f"{v['in_use']:g} columns in use", ha='right', fontsize=7, color=GRAY)
+        ax.axhline(-.02, color=INK, **DASH)
+        ax.plot([v['curve'][str(n)] for n in ks], '-o', color=BLUE, lw=1.3, ms=.85*4.5, mec='white',
+                mew=.6)
+        ax.set_title(TITLE[k], fontsize=8.5, loc='left')
+        ax.text(9, -.4, f"{v['in_use']:g} columns in use", ha='right', fontsize=7.5, color=INK)
         ax.set_xticks(range(len(ks)), ks, fontsize=6.5)
-    axes[0, 0].text(0, -.014, 'margin −0.02', fontsize=7, color=GRAY, va='bottom')
-    fig.supxlabel('Number of ranked columns kept (the same number in every fold)', fontsize=8)
-    fig.supylabel('Mean AUC minus AUC with all columns', fontsize=8)
+    axes[0, 0].text(0, -.014, 'margin −0.02', fontsize=7.5, color=INK, va='bottom')
+    fig.supxlabel('Number of ranked columns kept (the same number in every fold)', fontsize=8.5)
+    fig.supylabel('Mean AUC minus AUC with all columns', fontsize=8.5)
     return fig
 
 
 def figure15(S, root):
     """Lower bounds of nine rankings combined with the same test."""
     names = ('ND', 'FARNRS', 'CI', 'AUC1', 'LASSO', 'mRMR', 'JMI', 'CMIM', 'RF')
+    style = {'S': ('^', 46, ORANGE), 'T1': ('D', 30, DARK)}
     y = np.arange(9)[::-1]
     fig, axes = plt.subplots(1, 2, figsize=(7.09, 2.9), layout='constrained', sharey=True,
                              sharex=True)
@@ -259,29 +288,29 @@ def figure15(S, root):
             '(a) With missing-value indicators', '(b) Without missing-value indicators')):
         grid(ax, 'x')
         ax.axvspan(-.03, -.02, color=SHADE, lw=0, zorder=0)
-        ax.axvline(-.02, color=ORANGE, **DASH)
-        ax.axvline(0, color='#b4bac4', lw=.9)
+        ax.axvline(-.02, color=INK, **DASH)
+        ax.axvline(0, color='#808080', lw=.5)
         for i, m in enumerate(names):
             low = {k: S[v][k]['rankings'][m]['lower']
                    for k in (TASKS if v == 'final' else DEVELOPMENT)}
-            ax.plot([min(low.values()), max(low.values())], [y[i]]*2, color=LINK, lw=1.4, zorder=1)
-            for group, marker, size, color, name in (
-                    (('S',), '^', 46, PURPLE, 'S (Slovakia)'),
-                    (('T1',), 'D', 30, GREEN, 'T1 (Taiwan, China)'),
-                    (POLAND, 'o', 34, BLUE, 'P1–P5 (Poland)')):
-                x = [low[k] for k in group if k in low]
-                ax.scatter(x, [y[i]]*len(x), marker=marker, s=size, color=color, ec='white', lw=.8,
-                           zorder=4 if group == ('S',) else 3,
-                           label=name if i == 0 and v == 'final' else None)
-        ax.set_title(title, fontsize=8.5, loc='left', weight='bold')
+            ax.plot([min(low.values()), max(low.values())], [y[i]]*2, color=LINK, lw=1.0, zorder=1)
+            for k, value in low.items():
+                marker, size, color = style.get(k, ('o', 34, BLUE))
+                ax.scatter(value, y[i], marker=marker, s=.75*size, color=color,
+                           ec='white', lw=.6, zorder=4 if k == 'S' else 3)
+        ax.set_title(title, fontsize=8.5, loc='left')
         ax.set(xlim=(-.024, .004), ylim=(-.6, 8.6))
         ax.set_xticks([-.02, -.015, -.01, -.005, 0], ['−0.020', '−0.015', '−0.010', '−0.005', '0'])
         ax.set_yticks(y, [RANKINGS[m] for m in names])
         ax.tick_params(axis='y', length=0, labelcolor=INK)
-    axes[0].text(-.0203, 8.45, 'margin', ha='right', va='center', fontsize=7.5, color=ORANGE)
-    fig.supxlabel('One-sided 95% lower bound of the difference in AUC', fontsize=8)
-    fig.legend(*axes[0].get_legend_handles_labels(), frameon=False, loc='outside upper right',
-               ncol=3, handletextpad=.2)
+    axes[0].text(-.0197, 8.45, 'margin', ha='left', va='center', fontsize=8, color=INK)
+    fig.supxlabel('One-sided 95% lower bound of the difference in AUC', fontsize=8.5)
+    handles = [
+        plt.Line2D([], [], marker=marker, ls='', ms=.85*size, color=color, mec='white', label=name)
+        for marker, size, color, name in (('^', 6.5, ORANGE, 'S (Slovakia)'),
+                                          ('D', 5.5, DARK, 'T1 (Taiwan, China)'),
+                                          ('o', 6, BLUE, 'P1–P5 (Poland)'))]
+    fig.legend(handles=handles, frameon=False, loc='outside upper right', ncol=3, handletextpad=.2)
     return fig
 
 
@@ -301,7 +330,7 @@ def figure16(S, root):
         labels.append(base.replace('Attr', 'X')+(' missing: ' if n.endswith(flag) else ': ')
                       + NAMES.get(base, ''))
     fig, ax = plt.subplots(figsize=(7.09, 4.2), layout='constrained')
-    cmap = LinearSegmentedColormap.from_list('b', ['#f3f7fc', '#a9cdf3', '#257de0', '#0f4a91'])
+    cmap = LinearSegmentedColormap.from_list('b', ['#F4F8FC', '#B9D2EC', '#2E6FB7', '#1B4577'])
     im = ax.imshow(M, cmap=cmap, vmin=0, vmax=1, aspect='auto')
     ax.set_xticks(range(5), POLAND)
     ax.set_yticks(range(len(top)), labels)
@@ -313,7 +342,7 @@ def figure16(S, root):
     ax.tick_params(which='minor', length=0)
     for (i, j), v in np.ndenumerate(M):
         ax.text(j, i, 'n/a' if np.isnan(v) else f'{v:.2f}', ha='center', va='center',
-                fontsize=7.5, color='white' if v > .55 else INK)
+                fontsize=8, color='white' if v > .55 else INK)
     bar = fig.colorbar(im, ax=ax, shrink=.6, aspect=25)
     bar.set_label('Share of outer folds')
     bar.outline.set_visible(False)

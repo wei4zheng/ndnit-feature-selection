@@ -99,6 +99,7 @@ paper.
 | Command | Used in |
 |---|---|
 | `python simulate_ranked.py --order estimated` and `--order fixed` | Section 5.3 and Table A2, rankings estimated from each simulated data set and models refitted on the chosen columns |
+| `python simulate_pipeline.py --stage calibrate --workers 18`, then `--stage run` and `--stage summarize` | Section 5.3, last setting: the complete procedure, with the ranking of Equation (5) in every inner training part and the random forest of the main experiments; 2000 firms with 10% bankruptcies, loss from keeping 10 columns set to the margin, 1000 data sets (about three hours on 18 cores; `--quick` runs a small version). The plan written before the run is `supplement_results/pipeline/plan_zh.md` (in Chinese), with its checksums next to it |
 | `python level_bounds.py` | Section 5.2, lower and upper bounds of Theorem 7 and the exact level under the normal model |
 | `python supplement.py temporal --seeds 20261216 20261217 ... 20261225` | Section 7.1, strict split in time: each year is drawn with the labels known by then, and indicators that are constant or more than 30% missing are dropped by looking at 2013–2014 only; ten draws |
 | `python supplement.py temporal --sample paper --columns train` | Section 7.1, sample of Table 5 with indicators dropped by looking at the training years only |
@@ -141,6 +142,7 @@ temporal.py              test on later years (task S)
 simulate.py              simulation of Step 2 with a known loss
 simulate_margin.py       single test at the margin: simulation and normal model
 simulate_ranked.py       simulation with estimated rankings and refitted models
+simulate_pipeline.py     simulation of the complete procedure: proposed ranking and random forest
 level_bounds.py          bounds of Theorem 7 and exact level under the normal model
 supplement.py            strict split in time, random forest without constant columns, audit
 checks_simulation.py     single tests, thresholds and Theorem 7 from the stored simulations
